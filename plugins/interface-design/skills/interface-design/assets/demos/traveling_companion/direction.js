@@ -1,3 +1,4 @@
+/* Copyright 2026 Jon Ippolito, MIT License: https://opensource.org/license/mit */
 /* Which way to slide. Load this with a plain <script src> in the head, not a module or defer: the event fires before the first paint, so a late script misses it. */
 const pageOrder = ['index', 'work', 'contact'];
 const placeInOrder = address => {

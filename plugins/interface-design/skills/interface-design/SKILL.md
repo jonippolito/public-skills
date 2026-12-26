@@ -54,3 +54,7 @@ Lead with what works and the one change that would help most. Refer to the AI te
 ## Changing the collection
 
 To add a technique or change a guideline, follow [adding to the collection](references/adding_to_the_collection.md). If a project produces an effect worth keeping, suggest adding it, once.
+
+## License
+
+© 2026 Jon Ippolito. The written guides are [CC BY-SA 4.0](LICENSE-CC-BY-SA-4.0). The code in `assets/` and the code samples in the guides are [MIT](LICENSE-MIT), so keep the copyright comment when a project is built from a demo.

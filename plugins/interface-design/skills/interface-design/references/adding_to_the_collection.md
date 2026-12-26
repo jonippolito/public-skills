@@ -11,7 +11,7 @@ The repository is public, so leave out private names, contact details and unpubl
 
 ## Adding a technique
 
-1. Write the demo first: `assets/demos/<name>.html`. Follow `code_conventions.md` and `color.md`. One self-contained file that opens by double-clicking, with settings at the top, and sample text that is clearly sample text. If the technique needs several pages, use a folder of that name.
+1. Write the demo first: `assets/demos/<name>.html`. Follow `code_conventions.md` and `color.md`. One self-contained file that opens by double-clicking, with settings at the top, and sample text that is clearly sample text. Copy the comment with the copyright and license from an existing demo. If the technique needs several pages, use a folder of that name.
 2. Test it at desktop size, at 375px wide and with reduced motion. Use the checks in `SKILL.md`.
 3. Write `references/playful/techniques/<name>.md` from the template.
 4. Add a row to the table in `references/playful/playful_techniques.md`. If it came from "Ideas not built yet" in `references/playful/reference_sites.md`, remove it there.

@@ -56,3 +56,14 @@ Edit the files under `plugins`, commit to `main` and push. That is the whole rel
 To add another skill to the same plugin, put its folder beside the first one in `plugins/interface-design/skills`. To offer one separately, make a new folder in `plugins` with the same layout and list it in `.claude-plugin/marketplace.json`.
 
 Before pushing, `claude plugin validate .` checks the marketplace file.
+
+## License
+
+© 2026 Jon Ippolito
+
+| What | License | In short |
+|---|---|---|
+| Written guides: `SKILL.md`, everything in `references`, and this README | [CC BY-SA 4.0](LICENSE-CC-BY-SA-4.0) | Reuse and adapt them if you give credit and share your version under the same terms |
+| Code: everything in `assets`, and the code samples in the guides | [MIT](LICENSE-MIT) | Use it in anything, and keep the copyright and license notice with it |
+
+The websites that the guides link to belong to their own makers.
