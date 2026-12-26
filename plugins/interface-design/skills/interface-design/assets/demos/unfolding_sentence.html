@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<!-- Unfolding sentence. How and when to use it: references/playful/techniques/unfolding_sentence.md. Names, text and drawings are samples. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unfolding sentence</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&display=swap">
+<style>
+:root {
+  /* Interface: one main color, its shades, and an accent 150 degrees around the color wheel. */
+  --medium: firebrick;
+  --surface: oklch(from var(--medium) 0.42 0.15 h);
+  --lightest: oklch(from var(--medium) 0.96 0.025 h);
+  --lighter: oklch(from var(--medium) 0.82 calc(c * 0.75) h);
+  --darker: oklch(from var(--medium) 0.4 calc(c * 0.8) h);
+  --darkest: oklch(from var(--medium) 0.25 0.05 h);
+  --accent: oklch(from var(--medium) 0.48 0.15 calc(h + 150));
+  --accent-bright: oklch(from var(--medium) 0.64 0.17 calc(h + 150));
+  --accent-lighter: oklch(from var(--medium) 0.8 0.11 calc(h + 150));
+  --accent-darker: oklch(from var(--medium) 0.37 0.12 calc(h + 150));
+  --heading-font: 'Caprasimo', serif;
+  --body-font: Verdana, 'DejaVu Sans', sans-serif;
+  --box-height: clamp(330px, 56vh, 470px);
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--darkest);
+  font: 1.05rem/1.6 var(--body-font);
+  overflow-x: clip;
+}
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+}
+h1,
+h2 {
+  font-family: var(--heading-font);
+  font-weight: 400;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2.2rem, 5vw, 3.8rem);
+}
+h2 {
+  font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+}
+a {
+  color: var(--accent);
+}
+button,
+.button {
+  font: 700 1rem/1.2 var(--body-font);
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-bottom: 4px solid var(--darkest);
+  background: var(--darker);
+  color: var(--lightest);
+  cursor: pointer;
+  text-decoration: none;
+}
+button[aria-pressed='true'] {
+  background: var(--lightest);
+  color: var(--darkest);
+  border-color: var(--accent);
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.page {
+  max-width: 1240px;
+  margin: auto;
+  padding: clamp(24px, 5vw, 60px) max(16px, 4vw);
+}
+.introduction {
+  max-width: 38em;
+  margin-top: 10px;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+.demo {
+  margin-top: 24px;
+}
+body {
+  color: var(--lightest);
+}
+.box {
+  height: var(--box-height);
+  overflow: hidden;
+}
+.sentence {
+  font-family: var(--heading-font);
+  line-height: 1.28;
+}
+/* Words must be inline-block to be moved, and they scale from their top left corner. */
+.word {
+  display: inline-block;
+  transform-origin: 0 0;
+  white-space: pre;
+}
+.keep-together {
+  white-space: nowrap;
+}
+.sentence button {
+  all: unset;
+  cursor: pointer;
+  display: inline;
+  color: var(--accent-lighter);
+  border-bottom: 0.07em solid;
+}
+.sentence button[aria-expanded='true'] {
+  background: var(--darkest);
+  box-shadow: 0 0 0 0.08em var(--darkest);
+}
+:focus-visible,
+.sentence button:focus-visible {
+  outline: 3px solid var(--accent-lighter);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+/* Plain copies of the relative colors, for browsers from before late 2024. */
+@supports not (color: oklch(from red l c h)) {
+  :root {
+    --surface: hsl(0 69% 33%);
+    --lightest: hsl(8 100% 96%);
+    --lighter: hsl(6 100% 79%);
+    --darker: hsl(0 70% 30%);
+    --darkest: hsl(5 46% 15%);
+    --accent: hsl(166 100% 23%);
+    --accent-bright: hsl(168 100% 34%);
+    --accent-lighter: hsl(167 57% 61%);
+    --accent-darker: hsl(165 100% 16%);
+  }
+}
+</style>
+</head>
+<body>
+<main class="page">
+<h1>Unfold a sentence</h1>
+<p class="introduction">Pick an underlined phrase and it says more.</p>
+<div class="demo box"><p class="sentence"></p></div>
+<div class="controls"><button id="open-everything" aria-pressed="false">Tell me everything</button></div>
+</main>
+<script type="module">
+const smallestType = 18; /* pixels */
+const largestType = 84;
+const slideTime = 620; /* milliseconds */
+const newWordDelay = 18; /* the pause between one new word and the next */
+/* A string is fixed text. An object is a phrase that opens: its phrase always shows, and its addition follows once open. Phrases can sit inside other phrases. */
+const sentenceParts = [
+  'Ana draws ',
+  { id: 'animals', phrase: 'odd animals', addition: [', mostly snails, though ', { id: 'heron', phrase: 'a heron', addition: [' (it stood on her car for an hour)'] }, ' has been popular lately'] },
+  ', builds ',
+  { id: 'games', phrase: 'small games', addition: [' you can finish before the kettle boils'] },
+  ' and lives ',
+  { id: 'sea', phrase: 'by the sea', addition: [', which explains the snails less than you’d hope'] },
+  '. She is ',
+  { id: 'free', phrase: 'free in March', addition: [' for books, posters and anything with a hinge'] },
+  '.'
+];
+const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const sentence = document.querySelector('.sentence');
+const box = document.querySelector('.box');
+const openEverythingButton = document.querySelector('#open-everything');
+const wordElements = () => [...sentence.querySelectorAll('.word')];
+/* Every phrase in a list, including those nested inside others. */
+const phrasesIn = parts => parts.flatMap(part => (typeof part === 'string' ? [] : [part, ...phrasesIn(part.addition)]));
+const allPhrases = phrasesIn(sentenceParts);
+let openPhrases = new Set();
+let runningAnimations = [];
+let lastBoxWidth = 0;
+/* Every word gets a key that stays the same whichever phrases are open. */
+const wrapWords = (text, key) =>
+  text
+    .split(/(\s+)/)
+    .map((word, wordNumber) => {
+      if (!word) return '';
+      return /^\s/.test(word) ? ' ' : `<span class="word" data-key="${key}.${wordNumber}">${word}</span>`;
+    })
+    .join('');
+const buildHtml = (parts, key) =>
+  parts
+    .map((part, partNumber) => {
+      if (typeof part === 'string') return wrapWords(part, key + partNumber);
+      const isOpen = openPhrases.has(part.id);
+      const button = `<button data-phrase="${part.id}" aria-expanded="${isOpen}">${wrapWords(part.phrase, part.id)}</button>`;
+      return isOpen ? button + buildHtml(part.addition, `${part.id}+`) : button;
+    })
+    .join('');
+/* Inline-block words can break anywhere, so tie punctuation to whatever comes before it. */
+const tiePunctuation = html => html.replace(/(?:<button[^>]*>(?:(?!<\/button>).)*<\/button>|<span[^>]*>[^<]*<\/span>)<span[^>]*>[,.;:!?)][^<]*<\/span>/g, '<span class="keep-together">$&</span>');
+/* Close in on the largest type size that fits the box. */
+const fitType = () => {
+  let tooSmall = smallestType;
+  let tooLarge = Math.min(largestType, box.clientWidth * 0.12);
+  for (let guesses = 0; guesses < 9; guesses++) {
+    const middle = (tooSmall + tooLarge) / 2;
+    sentence.style.fontSize = `${middle}px`;
+    const fits = sentence.offsetHeight <= box.clientHeight && sentence.scrollWidth <= box.clientWidth;
+    if (fits) tooSmall = middle;
+    else tooLarge = middle;
+  }
+  sentence.style.fontSize = `${Math.floor(tooSmall)}px`;
+};
+/* Measure, change, measure again, then animate each word from its old place. */
+const showSentence = phrasesToOpen => {
+  const oldPlaces = new Map(wordElements().map(word => [word.dataset.key, word.getBoundingClientRect()]));
+  runningAnimations.forEach(animation => animation.cancel());
+  runningAnimations = [];
+  openPhrases = phrasesToOpen;
+  sentence.innerHTML = tiePunctuation(buildHtml(sentenceParts, 'top'));
+  fitType();
+  const everythingIsOpen = openPhrases.size === allPhrases.length;
+  openEverythingButton.setAttribute('aria-pressed', everythingIsOpen);
+  openEverythingButton.textContent = everythingIsOpen ? 'Keep it short' : 'Tell me everything';
+  if (prefersReducedMotion.matches || !oldPlaces.size) return;
+  let newWords = 0;
+  for (const word of wordElements()) {
+    const newPlace = word.getBoundingClientRect();
+    const oldPlace = oldPlaces.get(word.dataset.key);
+    if (oldPlace) {
+      const start = `translate(${oldPlace.left - newPlace.left}px, ${oldPlace.top - newPlace.top}px) scale(${oldPlace.height / newPlace.height})`;
+      runningAnimations.push(word.animate([{ transform: start }, { transform: 'none' }], { duration: slideTime, easing: 'cubic-bezier(.25,.9,.3,1)' }));
+    } else {
+      runningAnimations.push(word.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay: 260 + newWordDelay * newWords, fill: 'backwards' }));
+      newWords++;
+    }
+  }
+};
+sentence.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  const phraseId = button.dataset.phrase;
+  const phrasesToOpen = new Set(openPhrases);
+  if (phrasesToOpen.delete(phraseId)) {
+    const closedPhrase = allPhrases.find(phrase => phrase.id === phraseId);
+    phrasesIn(closedPhrase.addition).forEach(innerPhrase => phrasesToOpen.delete(innerPhrase.id));
+  } else phrasesToOpen.add(phraseId);
+  showSentence(phrasesToOpen);
+  /* The buttons were rebuilt, so put keyboard focus back on the same phrase. */
+  sentence.querySelector(`[data-phrase=${phraseId}]`).focus({ preventScroll: true });
+});
+openEverythingButton.addEventListener('click', () => {
+  const everythingIsOpen = openPhrases.size === allPhrases.length;
+  showSentence(new Set(everythingIsOpen ? [] : allPhrases.map(phrase => phrase.id)));
+});
+showSentence(openPhrases);
+new ResizeObserver(() => {
+  if (box.clientWidth === lastBoxWidth) return;
+  lastBoxWidth = box.clientWidth;
+  fitType();
+}).observe(box);
+document.fonts.ready.then(fitType);
+</script>
+</body>
+</html>

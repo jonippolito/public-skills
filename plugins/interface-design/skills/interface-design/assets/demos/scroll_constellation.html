@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<!-- Scroll constellation. How and when to use it: references/playful/techniques/scroll_constellation.md. Names, text and drawings are samples. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scroll constellation</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fondamento&display=swap">
+<style>
+:root {
+  /* Interface: one main color, its shades, and an accent 150 degrees around the color wheel. */
+  --medium: steelblue;
+  --surface: oklch(from var(--medium) 0.8 0.11 calc(h + 150));
+  --lightest: oklch(from var(--medium) 0.96 0.025 h);
+  --lighter: oklch(from var(--medium) 0.82 calc(c * 0.75) h);
+  --darker: oklch(from var(--medium) 0.4 calc(c * 0.8) h);
+  --darkest: oklch(from var(--medium) 0.25 0.05 h);
+  --accent: oklch(from var(--medium) 0.48 0.15 calc(h + 150));
+  --accent-bright: oklch(from var(--medium) 0.64 0.17 calc(h + 150));
+  --accent-lighter: oklch(from var(--medium) 0.8 0.11 calc(h + 150));
+  --accent-darker: oklch(from var(--medium) 0.37 0.12 calc(h + 150));
+  --heading-font: 'Fondamento', cursive;
+  --body-font: Verdana, 'DejaVu Sans', sans-serif;
+  --scroll-length: 380vh;
+  --dawn-starts: 84%;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--darkest);
+  font: 1.05rem/1.6 var(--body-font);
+  overflow-x: clip;
+}
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+}
+h1,
+h2 {
+  font-family: var(--heading-font);
+  font-weight: 400;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2.2rem, 5vw, 3.8rem);
+}
+h2 {
+  font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+}
+a {
+  color: var(--accent);
+}
+button,
+.button {
+  font: 700 1rem/1.2 var(--body-font);
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-bottom: 4px solid var(--darkest);
+  background: var(--darker);
+  color: var(--lightest);
+  cursor: pointer;
+  text-decoration: none;
+}
+button[aria-pressed='true'] {
+  background: var(--lightest);
+  color: var(--darkest);
+  border-color: var(--accent);
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.page {
+  max-width: 1240px;
+  margin: auto;
+  padding: clamp(24px, 5vw, 60px) max(16px, 4vw);
+}
+.introduction {
+  max-width: 38em;
+  margin-top: 10px;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+.demo {
+  margin-top: 24px;
+}
+/* Without scroll-driven animation, or with reduced motion, this is the whole design: one finished picture under its captions. */
+.night {
+  background: linear-gradient(var(--lighter), var(--accent-lighter));
+}
+.pin {
+  display: grid;
+  gap: 20px;
+  max-width: 1240px;
+  margin: auto;
+  padding: clamp(24px, 5vh, 56px) max(16px, 4vw);
+}
+.captions {
+  display: grid;
+  gap: 18px;
+}
+.captions div {
+  max-width: 34em;
+}
+.captions p {
+  margin-top: 8px;
+}
+.field {
+  position: relative;
+  height: min(560px, 80vh);
+}
+.field svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.field line {
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-dasharray: 1;
+}
+.dot,
+.group {
+  position: absolute;
+  left: var(--end-x);
+  top: var(--end-y);
+  white-space: nowrap;
+  line-height: 1;
+}
+.dot {
+  transform: translate(-5px, -50%);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: clamp(0.8rem, 1.2vw, 0.95rem);
+}
+.dot::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.group {
+  transform: translateY(-50%);
+  font-family: var(--heading-font);
+  font-size: 1.4rem;
+}
+@supports (animation-timeline: view()) and (animation-range: contain) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* The extra height is the length of the animation. "contain" covers the time the section fills the screen. */
+    .night {
+      height: var(--scroll-length);
+      view-timeline: --night;
+      background: linear-gradient(var(--darkest), var(--darker));
+    }
+    .night *,
+    .night *::before {
+      animation-timeline: --night;
+      animation-fill-mode: both;
+      animation-duration: 1ms;
+      animation-timing-function: linear;
+    }
+    .pin {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      height: 100svh;
+      max-width: none;
+      padding-inline: max(16px, 4vw, calc(50vw - 570px));
+      grid-template-rows: auto 1fr;
+      overflow: hidden;
+      animation-name: turn-dark;
+      animation-range: contain var(--dawn-starts) contain 100%;
+    }
+    /* Dawn is a second background faded in on top, because fading is cheap and repainting a gradient is not. */
+    .pin::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(var(--lighter), var(--accent-lighter));
+      animation-name: appear;
+      animation-range: contain var(--dawn-starts) contain 100%;
+    }
+    .night {
+      isolation: isolate;
+    }
+    .captions {
+      min-height: 9.5em;
+      align-content: start;
+    }
+    .captions div {
+      grid-area: 1 / 1;
+    }
+    .captions div:nth-child(1) {
+      animation-name: disappear;
+      animation-range: contain 24% contain 30%;
+    }
+    .captions div:nth-child(2) {
+      animation-name: come-and-go;
+      animation-range: contain 30% contain 68%;
+    }
+    .captions div:nth-child(3) {
+      animation-name: appear;
+      animation-range: contain 68% contain 74%;
+    }
+    .field {
+      height: auto;
+    }
+    .dot {
+      animation-name: gather;
+      animation-timing-function: ease-in-out;
+      animation-range: contain calc(12% + var(--wait) * 1%) contain calc(46% + var(--wait) * 1%);
+    }
+    .field line {
+      animation-name: join;
+      animation-range: contain 62% contain 74%;
+    }
+    .group {
+      animation-name: appear;
+      animation-range: contain 72% contain 82%;
+    }
+  }
+}
+@keyframes gather {
+  from {
+    left: var(--start-x);
+    top: var(--start-y);
+  }
+}
+@keyframes join {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes disappear {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes come-and-go {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+}
+/* The text changes from light to dark halfway through dawn. Its halo keeps it readable around the change. */
+@keyframes turn-dark {
+  0%,
+  45% {
+    color: var(--lightest);
+    text-shadow:
+      0 0 0.5em var(--darkest),
+      0 0 0.2em var(--darkest);
+  }
+  46%,
+  100% {
+    color: var(--darkest);
+    text-shadow:
+      0 0 0.5em var(--accent-lighter),
+      0 0 0.2em var(--accent-lighter);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+/* Plain copies of the relative colors, for browsers from before late 2024. */
+@supports not (color: oklch(from red l c h)) {
+  :root {
+    --surface: hsl(13 95% 77%);
+    --lightest: hsl(205 100% 95%);
+    --lighter: hsl(208 77% 78%);
+    --darker: hsl(207 59% 28%);
+    --darkest: hsl(206 70% 13%);
+    --accent: hsl(13 78% 35%);
+    --accent-bright: hsl(13 72% 55%);
+    --accent-lighter: hsl(13 95% 77%);
+    --accent-darker: hsl(14 88% 24%);
+  }
+}
+</style>
+</head>
+<body>
+<main>
+<section class="night"><div class="pin">
+<div class="captions">
+<div><h1>Let scrolling connect the dots</h1><p>Loose bits of work drift in the dark. Keep scrolling.</p></div>
+<div><h2>Related things drift together</h2><p>Scroll back up and they come apart again.</p></div>
+<div><h2>By morning, they have names</h2><p>Lines join each group and the sky turns light.</p></div>
+</div>
+<!-- Each item has a scattered start and a grouped end, as percentages of the field. A longer wait sets off later. -->
+<div class="field"><svg aria-hidden="true"><line x1="5%" y1="25.0%" x2="13%" y2="33.5%" pathLength="1"/><line x1="13%" y1="33.5%" x2="5%" y2="42.0%" pathLength="1"/><line x1="55%" y1="25.0%" x2="63%" y2="33.5%" pathLength="1"/><line x1="63%" y1="33.5%" x2="55%" y2="42.0%" pathLength="1"/><line x1="5%" y1="73.0%" x2="13%" y2="81.5%" pathLength="1"/><line x1="13%" y1="81.5%" x2="5%" y2="90.0%" pathLength="1"/><line x1="55%" y1="73.0%" x2="63%" y2="81.5%" pathLength="1"/><line x1="63%" y1="81.5%" x2="55%" y2="90.0%" pathLength="1"/></svg>
+<strong class="group" style="--end-x: 4%; --end-y: 16%">Birds</strong>
+<span class="dot" style="--start-x: 70%; --start-y: 8%; --end-x: 5%; --end-y: 25.0%; --wait: 0">wren study</span>
+<span class="dot" style="--start-x: 14%; --start-y: 82%; --end-x: 13%; --end-y: 33.5%; --wait: 5">gull sounds</span>
+<span class="dot" style="--start-x: 40%; --start-y: 40%; --end-x: 5%; --end-y: 42.0%; --wait: 10">egg colors</span>
+<strong class="group" style="--end-x: 54%; --end-y: 16%">Night walks</strong>
+<span class="dot" style="--start-x: 8%; --start-y: 12%; --end-x: 55%; --end-y: 25.0%; --wait: 3">lamp map</span>
+<span class="dot" style="--start-x: 62%; --start-y: 70%; --end-x: 63%; --end-y: 33.5%; --wait: 8">fox at 2am</span>
+<span class="dot" style="--start-x: 30%; --start-y: 60%; --end-x: 55%; --end-y: 42.0%; --wait: 1">bus shelter</span>
+<strong class="group" style="--end-x: 4%; --end-y: 64%">Tiny games</strong>
+<span class="dot" style="--start-x: 66%; --start-y: 34%; --end-x: 5%; --end-y: 73.0%; --wait: 6">dot maze</span>
+<span class="dot" style="--start-x: 2%; --start-y: 48%; --end-x: 13%; --end-y: 81.5%; --wait: 11">snail race</span>
+<span class="dot" style="--start-x: 36%; --start-y: 10%; --end-x: 5%; --end-y: 90.0%; --wait: 4">one button</span>
+<strong class="group" style="--end-x: 54%; --end-y: 64%">Paper</strong>
+<span class="dot" style="--start-x: 58%; --start-y: 92%; --end-x: 55%; --end-y: 73.0%; --wait: 9">fold tests</span>
+<span class="dot" style="--start-x: 24%; --start-y: 28%; --end-x: 63%; --end-y: 81.5%; --wait: 2">pop-up pier</span>
+<span class="dot" style="--start-x: 48%; --start-y: 54%; --end-x: 55%; --end-y: 90.0%; --wait: 7">red ink</span>
+</div>
+</div></section>
+<section class="page"><h2>The page carries on</h2><p class="introduction">The picture lets go here and normal scrolling resumes.</p></section>
+</main>
+</body>
+</html>

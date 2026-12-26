@@ -1,0 +1,12 @@
+{
+  "name": "jonippolito-skills",
+  "owner": { "name": "Jon Ippolito" },
+  "description": "Jon Ippolito's freely available skills for Claude",
+  "plugins": [
+    {
+      "name": "interface-design",
+      "source": "./plugins/interface-design",
+      "description": "Guidelines for color, code, typography and avoiding AI-looking design, with 11 playful web techniques and working demos"
+    }
+  ]
+}

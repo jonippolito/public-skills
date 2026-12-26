@@ -1,0 +1,199 @@
+:root {
+  /* Interface: one main color, its shades, and an accent 210 degrees around the color wheel. */
+  --medium: darkcyan;
+  --surface: oklch(from var(--medium) 0.82 0.07 h);
+  --lightest: oklch(from var(--medium) 0.96 0.025 h);
+  --lighter: oklch(from var(--medium) 0.82 calc(c * 0.75) h);
+  --darker: oklch(from var(--medium) 0.4 calc(c * 0.8) h);
+  --darkest: oklch(from var(--medium) 0.25 0.05 h);
+  --accent: oklch(from var(--medium) 0.48 0.15 calc(h + 210));
+  --accent-bright: oklch(from var(--medium) 0.64 0.17 calc(h + 210));
+  --accent-lighter: oklch(from var(--medium) 0.8 0.11 calc(h + 210));
+  --accent-darker: oklch(from var(--medium) 0.37 0.12 calc(h + 210));
+  /* Extra hues, used only in the drawings. */
+  --gold: gold;
+  --gold-lighter: oklch(from var(--gold) 0.92 0.07 h);
+  --gold-darker: oklch(from var(--gold) 0.48 0.1 calc(h - 28));
+  --heading-font: 'Sansita Swashed', cursive;
+  --body-font: Verdana, 'DejaVu Sans', sans-serif;
+  --slide-time: 0.7s;
+  --hop-height: 130px;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--darkest);
+  font: 1.05rem/1.6 var(--body-font);
+  overflow-x: clip;
+}
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+}
+h1,
+h2 {
+  font-family: var(--heading-font);
+  font-weight: 400;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2.2rem, 5vw, 3.8rem);
+}
+h2 {
+  font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+}
+a {
+  color: var(--accent);
+}
+button,
+.button {
+  font: 700 1rem/1.2 var(--body-font);
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-bottom: 4px solid var(--darkest);
+  background: var(--darker);
+  color: var(--lightest);
+  cursor: pointer;
+  text-decoration: none;
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+body.work {
+  --surface: oklch(from var(--medium) 0.9 0.04 h);
+}
+body.contact {
+  --surface: oklch(from var(--medium) 0.74 0.09 h);
+}
+nav,
+main {
+  max-width: 1100px;
+  margin: auto;
+  padding: 20px max(16px, 4vw);
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+nav .button[aria-current] {
+  background: var(--lightest);
+  color: var(--darkest);
+  border-color: var(--accent);
+}
+main p {
+  max-width: 34em;
+  margin-top: 10px;
+}
+/* The scene keeps its shape, so the cat can be placed in percentages of it. */
+.scene {
+  position: relative;
+  margin-top: calc(20px + 9%);
+  aspect-ratio: 2 / 1;
+}
+.scene > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.scene .cat {
+  position: absolute;
+  width: 17%;
+  height: auto;
+}
+/* Both pages need this rule. Where motion is unwelcome, pages change in the ordinary way. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+/* The same name on both pages means "this is the same thing". */
+.cat {
+  view-transition-name: cat;
+}
+nav {
+  view-transition-name: nav;
+}
+@keyframes leave-left {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes arrive-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes leave-right {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes arrive-left {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes hop {
+  45% {
+    transform: translateY(calc(var(--hop-height) * -1)) rotate(-10deg);
+  }
+}
+/* The pages are neighbors: the old one slides off as the new one arrives. */
+::view-transition-old(root) {
+  animation: leave-left var(--slide-time) cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+::view-transition-new(root) {
+  animation: arrive-right var(--slide-time) cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+/* direction.js adds the type "back" when the new page is earlier in the menu. */
+html:active-view-transition-type(back)::view-transition-old(root) {
+  animation-name: leave-right;
+}
+html:active-view-transition-type(back)::view-transition-new(root) {
+  animation-name: arrive-left;
+}
+/* The group carries the cat in a straight line. A second movement inside it makes that a jump. */
+::view-transition-group(cat) {
+  animation-duration: var(--slide-time);
+  animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+  z-index: 2;
+}
+::view-transition-image-pair(cat) {
+  animation: hop var(--slide-time) ease-in-out;
+}
+::view-transition-group(nav) {
+  z-index: 1;
+}
+/* Plain copies of the relative colors, for browsers from before late 2024. */
+@supports not (color: oklch(from red l c h)) {
+  :root {
+    --surface: hsl(179 44% 69%);
+    --lightest: hsl(180 59% 92%);
+    --lighter: hsl(179 47% 68%);
+    --darker: hsl(181 100% 17%);
+    --darkest: hsl(180 100% 8%);
+    --accent: hsl(21 100% 31%);
+    --accent-bright: hsl(21 75% 49%);
+    --accent-lighter: hsl(19 91% 74%);
+    --accent-darker: hsl(19 100% 22%);
+    --gold-lighter: hsl(47 74% 82%);
+    --gold-darker: hsl(35 81% 28%);
+  }
+  body.work {
+    --surface: hsl(178 45% 83%);
+  }
+  body.contact {
+    --surface: hsl(179 42% 55%);
+  }
+}

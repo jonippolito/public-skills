@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<!-- Drop to depth. How and when to use it: references/playful/techniques/drop_to_depth.md. Names, text and drawings are samples. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drop to depth</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rammetto+One&display=swap">
+<style>
+:root {
+  /* Interface: one main color, its shades, and an accent 150 degrees around the color wheel. */
+  --medium: steelblue;
+  --surface: oklch(from var(--medium) 0.88 0.05 h);
+  --lightest: oklch(from var(--medium) 0.96 0.025 h);
+  --lighter: oklch(from var(--medium) 0.82 calc(c * 0.75) h);
+  --darker: oklch(from var(--medium) 0.4 calc(c * 0.8) h);
+  --darkest: oklch(from var(--medium) 0.25 0.05 h);
+  --accent: oklch(from var(--medium) 0.48 0.15 calc(h + 150));
+  --accent-bright: oklch(from var(--medium) 0.64 0.17 calc(h + 150));
+  --accent-lighter: oklch(from var(--medium) 0.8 0.11 calc(h + 150));
+  --accent-darker: oklch(from var(--medium) 0.37 0.12 calc(h + 150));
+  /* Extra hues, used only in the drawings. */
+  --gold: gold;
+  --gold-lighter: oklch(from var(--gold) 0.92 0.07 h);
+  --gold-darker: oklch(from var(--gold) 0.48 0.1 calc(h - 28));
+  --heading-font: 'Rammetto One', fantasy;
+  --body-font: Verdana, 'DejaVu Sans', sans-serif;
+  --shallow: oklch(from var(--medium) 0.68 c h);
+  --window-height: min(520px, 76vh);
+  --line-position: 62%;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--darkest);
+  font: 1.05rem/1.6 var(--body-font);
+  overflow-x: clip;
+}
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+}
+h1,
+h2 {
+  font-family: var(--heading-font);
+  font-weight: 400;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2.2rem, 5vw, 3.8rem);
+}
+h2 {
+  font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+}
+a {
+  color: var(--accent);
+}
+button,
+.button {
+  font: 700 1rem/1.2 var(--body-font);
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-bottom: 4px solid var(--darkest);
+  background: var(--darker);
+  color: var(--lightest);
+  cursor: pointer;
+  text-decoration: none;
+}
+button[aria-pressed='true'] {
+  background: var(--lightest);
+  color: var(--darkest);
+  border-color: var(--accent);
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.page {
+  max-width: 1240px;
+  margin: auto;
+  padding: clamp(24px, 5vw, 60px) max(16px, 4vw);
+}
+.introduction {
+  max-width: 38em;
+  margin-top: 10px;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+.demo {
+  margin-top: 24px;
+}
+.window {
+  position: relative;
+  height: var(--window-height);
+  overflow: hidden;
+  background: var(--gold-lighter);
+}
+.column {
+  position: absolute;
+  inset: 0 0 auto;
+  will-change: transform;
+}
+.zone {
+  position: absolute;
+  left: 0;
+  right: 0;
+  padding: 18px 22px;
+  font-weight: 700;
+}
+.zone svg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  width: 100%;
+  height: 26px;
+  display: block;
+}
+.line {
+  position: absolute;
+  left: var(--line-position);
+  width: 3px;
+  background: var(--accent-bright);
+}
+.hook {
+  position: absolute;
+  left: var(--line-position);
+  width: 34px;
+  height: 40px;
+  margin-left: -4px;
+}
+.boat {
+  position: absolute;
+  left: calc(var(--line-position) - 178px);
+  top: 62px;
+  width: 210px;
+}
+.find {
+  position: absolute;
+  left: var(--line-position);
+  width: 230px;
+  transform: translateX(-50%);
+  text-align: center;
+}
+.find svg {
+  width: 92px;
+  height: 76px;
+  display: block;
+  margin: auto;
+}
+.find p {
+  background: var(--lightest);
+  padding: 8px 12px;
+  font-size: 0.95rem;
+  line-height: 1.35;
+  border-bottom: 4px solid var(--darkest);
+}
+/* Keep the button's space while it is hidden, so the window doesn't jump. */
+#reel-button[hidden] {
+  display: block;
+  visibility: hidden;
+}
+.answer {
+  font-weight: 700;
+  min-height: 1.6em;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+/* Plain copies of the relative colors, for browsers from before late 2024. */
+@supports not (color: oklch(from red l c h)) {
+  :root {
+    --surface: hsl(208 78% 85%);
+    --lightest: hsl(205 100% 95%);
+    --lighter: hsl(208 77% 78%);
+    --darker: hsl(207 59% 28%);
+    --darkest: hsl(206 70% 13%);
+    --accent: hsl(13 78% 35%);
+    --accent-bright: hsl(13 72% 55%);
+    --accent-lighter: hsl(13 95% 77%);
+    --accent-darker: hsl(14 88% 24%);
+    --gold-lighter: hsl(47 74% 82%);
+    --gold-darker: hsl(35 81% 28%);
+    --shallow: hsl(208 55% 60%);
+  }
+}
+</style>
+</head>
+<body>
+<main class="page">
+<h1>Drop a line to the answer</h1>
+<p class="introduction">Pick a question. Older things lie deeper.</p>
+<div class="controls" id="questions"></div>
+<div class="demo window"><div class="column"></div></div>
+<p class="introduction answer" role="status"></p>
+</main>
+<script type="module">
+/* All depths are in pixels from the top of the column. */
+const columnDepth = 2100;
+const rodDepth = 118; /* where the line starts */
+const restingDepth = 150; /* where the hook waits */
+const longestDrop = 2800; /* milliseconds */
+const shortestDrop = 600;
+const timePerPixel = 1.3; /* longer drops take longer, so distance is felt */
+const zones = [
+  { top: 230, color: 'var(--lighter)', textColor: 'var(--darkest)', name: 'This year' },
+  { top: 640, color: 'var(--shallow)', textColor: 'var(--darkest)', name: '2024' },
+  { top: 1050, color: 'var(--darker)', textColor: 'var(--lightest)', name: '2021' },
+  { top: 1480, color: 'var(--darkest)', textColor: 'var(--lightest)', name: '2016' }
+];
+const finds = [
+  {
+    id: 'kite',
+    depth: 470,
+    question: 'What did you make this summer?',
+    answer: 'A kite shaped like a pike. It flew twice.',
+    drawing:
+      '<path d="M46 4l30 30-30 38-30-38z" fill="var(--accent-bright)" stroke="var(--darkest)" stroke-width="3"/><path d="M46 4v68M16 34h60" stroke="var(--darkest)" stroke-width="3"/><path d="M46 4l30 30H46z" fill="var(--gold)"/>'
+  },
+  {
+    id: 'radio',
+    depth: 890,
+    question: 'Did you ever finish the radio?',
+    answer: 'Yes. It only gets one station, but it’s a good one.',
+    drawing:
+      '<path d="M10 24h72v44H10z" fill="var(--accent-lighter)" stroke="var(--darkest)" stroke-width="3"/><circle cx="32" cy="46" r="13" fill="var(--lightest)" stroke="var(--darkest)" stroke-width="3"/><path d="M54 36h20M54 46h20M54 56h12M66 24L80 4" stroke="var(--darkest)" stroke-width="3"/>'
+  },
+  {
+    id: 'boot',
+    depth: 1310,
+    question: 'What was the oddest commission?',
+    answer: 'A portrait of someone’s left boot.',
+    drawing:
+      '<path d="M28 6h26v36q24 4 26 18v10H28z" fill="var(--gold)" stroke="var(--darkest)" stroke-width="3" stroke-linejoin="round"/><path d="M28 62h52M54 18H42M54 28H42" stroke="var(--darkest)" stroke-width="3"/>'
+  },
+  {
+    id: 'book',
+    depth: 1760,
+    question: 'Where did it all start?',
+    answer: 'A flip book of a snail, age nine. 40 pages, no plot.',
+    drawing:
+      '<path d="M12 14q18-8 34 2q16-10 34-2v50q-18-8-34 2q-16-10-34-2z" fill="var(--lightest)" stroke="var(--darkest)" stroke-width="3"/><path d="M46 16v50" stroke="var(--darkest)" stroke-width="3"/><circle cx="29" cy="38" r="8" fill="none" stroke="var(--accent-bright)" stroke-width="4"/>'
+  }
+];
+const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const column = document.querySelector('.column');
+const viewWindow = document.querySelector('.window');
+const answer = document.querySelector('.answer');
+const questions = document.querySelector('#questions');
+const wavePath = 'M0 27V14Q75-6 150 14T300 14T450 14T600 14T750 14T900 14T1050 14T1200 14V27Z';
+const drawZone = zone =>
+  `<div class="zone" style="top: ${zone.top}px; height: ${columnDepth - zone.top}px; background: ${zone.color}; color: ${zone.textColor}"><svg viewBox="0 0 1200 26" preserveAspectRatio="none" aria-hidden="true"><path d="${wavePath}" fill="${zone.color}"/></svg>${zone.name}</div>`;
+const drawFind = find => `<div class="find" id="find-${find.id}" style="top: ${find.depth}px"><svg viewBox="0 0 92 76" aria-hidden="true">${find.drawing}</svg><p>${find.answer}</p></div>`;
+const boatDrawing = `<svg class="boat" viewBox="0 0 210 170" aria-hidden="true"><path d="M20 128h150l-22 36H42z" fill="var(--accent-bright)"/><path d="M20 128h150l-6 10H26z" fill="var(--lightest)"/><path d="M78 128V84q18-16 36 0v44z" fill="var(--darker)"/><circle cx="96" cy="66" r="17" fill="var(--gold-lighter)"/><path d="M74 62q22-24 44 0z" fill="var(--darkest)"/><path d="M108 100l70-44" stroke="var(--gold-darker)" stroke-width="5" stroke-linecap="round"/></svg>`;
+const hookDrawing = `<svg class="hook" viewBox="0 0 34 40" aria-hidden="true"><path d="M5 0v24a9 9 0 0 0 18 0l-6 5" fill="none" stroke="var(--accent-bright)" stroke-width="4" stroke-linecap="round"/></svg>`;
+column.style.height = `${columnDepth}px`;
+column.innerHTML = zones.map(drawZone).join('') + boatDrawing + '<div class="line"></div>' + finds.map(drawFind).join('') + hookDrawing;
+questions.innerHTML =
+  finds.map((find, findNumber) => `<button data-find="${findNumber}" aria-pressed="false">${find.question}</button>`).join('') + '<button id="reel-button" hidden>Reel it up</button>';
+const line = document.querySelector('.line');
+const hook = document.querySelector('.hook');
+const reelButton = document.querySelector('#reel-button');
+const questionButtons = [...questions.querySelectorAll('[data-find]')];
+let hookDepth = restingDepth;
+let chosenFind = null;
+let caughtFind = null;
+let animationRequest = 0;
+const clamp = (value, minimum, maximum) => Math.min(maximum, Math.max(minimum, value));
+const easeInOut = progress => (progress < 0.5 ? 4 * progress ** 3 : 1 - (2 - 2 * progress) ** 3 / 2);
+const elementFor = find => document.querySelector(`#find-${find.id}`);
+/* One number, hookDepth, positions the line, the hook, the view and the catch. */
+const drawScene = () => {
+  line.style.top = `${rodDepth}px`;
+  line.style.height = `${hookDepth - rodDepth}px`;
+  hook.style.top = `${hookDepth - 2}px`;
+  const viewTop = clamp(hookDepth - viewWindow.clientHeight * 0.38, 0, columnDepth - viewWindow.clientHeight);
+  column.style.transform = `translateY(${-viewTop}px)`;
+  if (caughtFind) elementFor(caughtFind).style.top = `${Math.max(hookDepth + 14, restingDepth + 44)}px`;
+};
+const moveHook = (targetDepth, whenDone) => {
+  cancelAnimationFrame(animationRequest);
+  const startDepth = hookDepth;
+  const duration = prefersReducedMotion.matches ? 0 : Math.min(longestDrop, shortestDrop + Math.abs(targetDepth - startDepth) * timePerPixel);
+  let startTime;
+  const drawFrame = currentTime => {
+    startTime ??= currentTime;
+    const progress = duration ? clamp((currentTime - startTime) / duration, 0, 1) : 1;
+    hookDepth = startDepth + (targetDepth - startDepth) * easeInOut(progress);
+    drawScene();
+    if (progress < 1) animationRequest = requestAnimationFrame(drawFrame);
+    else whenDone();
+  };
+  animationRequest = requestAnimationFrame(drawFrame);
+};
+const reelIn = () => {
+  caughtFind = chosenFind;
+  /* Hiding the focused button would drop keyboard focus, so hand it back first. */
+  questionButtons[finds.indexOf(chosenFind)].focus({ preventScroll: true });
+  reelButton.hidden = true;
+  moveHook(restingDepth, () => {
+    answer.textContent = `Got it. ${chosenFind.answer}`;
+  });
+};
+const dropTo = find => {
+  if (caughtFind) elementFor(caughtFind).style.top = `${caughtFind.depth}px`;
+  caughtFind = null;
+  chosenFind = find;
+  reelButton.hidden = true;
+  answer.textContent = '';
+  questionButtons.forEach(button => button.setAttribute('aria-pressed', finds[button.dataset.find] === find));
+  /* On a phone the window can be off the screen. */
+  viewWindow.scrollIntoView({ behavior: prefersReducedMotion.matches ? 'auto' : 'smooth', block: 'nearest' });
+  moveHook(find.depth - 14, () => {
+    answer.textContent = find.answer;
+    reelButton.hidden = false;
+  });
+};
+questions.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (button === reelButton) reelIn();
+  else if (button) dropTo(finds[button.dataset.find]);
+});
+new ResizeObserver(drawScene).observe(viewWindow);
+</script>
+</body>
+</html>

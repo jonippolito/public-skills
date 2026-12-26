@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<!-- Cutaway camera. How and when to use it: references/playful/techniques/cutaway_camera.md. Names, text and drawings are samples. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cutaway camera</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&display=swap">
+<style>
+:root {
+  /* Interface: one main color, its shades, and an accent 210 degrees around the color wheel. */
+  --medium: darkcyan;
+  --surface: oklch(from var(--medium) 0.8 0.08 h);
+  --lightest: oklch(from var(--medium) 0.96 0.025 h);
+  --lighter: oklch(from var(--medium) 0.82 calc(c * 0.75) h);
+  --darker: oklch(from var(--medium) 0.4 calc(c * 0.8) h);
+  --darkest: oklch(from var(--medium) 0.25 0.05 h);
+  --accent: oklch(from var(--medium) 0.48 0.15 calc(h + 210));
+  --accent-bright: oklch(from var(--medium) 0.64 0.17 calc(h + 210));
+  --accent-lighter: oklch(from var(--medium) 0.8 0.11 calc(h + 210));
+  --accent-darker: oklch(from var(--medium) 0.37 0.12 calc(h + 210));
+  /* Extra hues, used only in the drawings. */
+  --gold: gold;
+  --gold-lighter: oklch(from var(--gold) 0.92 0.07 h);
+  --gold-darker: oklch(from var(--gold) 0.48 0.1 calc(h - 28));
+  --mediumorchid: mediumorchid;
+  --mediumorchid-lighter: oklch(from var(--mediumorchid) 0.8 calc(c * 0.7) h);
+  --mediumorchid-darker: oklch(from var(--mediumorchid) 0.36 calc(c * 0.8) h);
+  --heading-font: 'Bowlby One', fantasy;
+  --body-font: Verdana, 'DejaVu Sans', sans-serif;
+  --glide-time: 1.15s;
+  --cover-strength: 0.78;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--darkest);
+  font: 1.05rem/1.6 var(--body-font);
+  overflow-x: clip;
+}
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+}
+h1,
+h2 {
+  font-family: var(--heading-font);
+  font-weight: 400;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2.2rem, 5vw, 3.8rem);
+}
+h2 {
+  font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+}
+a {
+  color: var(--accent);
+}
+button,
+.button {
+  font: 700 1rem/1.2 var(--body-font);
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-bottom: 4px solid var(--darkest);
+  background: var(--darker);
+  color: var(--lightest);
+  cursor: pointer;
+  text-decoration: none;
+}
+button[aria-pressed='true'] {
+  background: var(--lightest);
+  color: var(--darkest);
+  border-color: var(--accent);
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.page {
+  max-width: 1240px;
+  margin: auto;
+  padding: clamp(24px, 5vw, 60px) max(16px, 4vw);
+}
+.introduction {
+  max-width: 38em;
+  margin-top: 10px;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+.demo {
+  margin-top: 24px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+.scene {
+  display: grid;
+  grid-template-columns: minmax(300px, 38%) 1fr;
+}
+.steps {
+  grid-area: 1 / 1;
+}
+.step {
+  min-height: 85vh;
+  min-height: 85svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 40px 24px 40px max(16px, 4vw);
+}
+.step:first-child {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+.step p {
+  margin-top: 12px;
+  max-width: 27em;
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  grid-area: 1 / 2;
+  overflow: hidden;
+}
+.stage svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.camera {
+  transform-origin: 0 0;
+}
+/* Only moves between stops glide. Resizing the window must not. */
+.camera.gliding {
+  transition: transform var(--glide-time) cubic-bezier(0.6, 0, 0.15, 1);
+}
+/* Each room carries a dark cover that fades in while the camera is elsewhere. */
+.cover {
+  fill: var(--darkest);
+  opacity: 0;
+  transition: opacity 0.7s;
+}
+.scene:not([data-stop='everything']) .room:not(.current) .cover {
+  opacity: var(--cover-strength);
+}
+/* Small details that appear once the camera has arrived. */
+.tag {
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.current .tag {
+  opacity: 1;
+  transition-delay: 0.75s;
+}
+.tag text {
+  font: 700 10px var(--body-font);
+  fill: var(--darkest);
+}
+/* The text can't sit beside the drawing on a narrow screen, so it scrolls underneath. */
+@media (max-width: 760px) {
+  .scene {
+    display: block;
+  }
+  .stage {
+    height: 52vh;
+    height: 52svh;
+    z-index: 1;
+    background: var(--surface);
+    border-bottom: 4px solid var(--darkest);
+  }
+  .step,
+  .step:first-child {
+    min-height: 62vh;
+    min-height: 62svh;
+    padding: 28px 16px;
+    scroll-margin-top: 45vh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+/* Plain copies of the relative colors, for browsers from before late 2024. */
+@supports not (color: oklch(from red l c h)) {
+  :root {
+    --surface: hsl(179 45% 65%);
+    --lightest: hsl(180 59% 92%);
+    --lighter: hsl(179 47% 68%);
+    --darker: hsl(181 100% 17%);
+    --darkest: hsl(180 100% 8%);
+    --accent: hsl(21 100% 31%);
+    --accent-bright: hsl(21 75% 49%);
+    --accent-lighter: hsl(19 91% 74%);
+    --accent-darker: hsl(19 100% 22%);
+    --gold-lighter: hsl(47 74% 82%);
+    --gold-darker: hsl(35 81% 28%);
+    --mediumorchid-lighter: hsl(288 85% 80%);
+    --mediumorchid-darker: hsl(289 81% 25%);
+  }
+}
+</style>
+</head>
+<body>
+<main>
+<section class="scene" data-stop="everything">
+<div class="stage"><svg aria-hidden="true"><g class="camera">
+<path d="M60 1700Q30 720 420 690T2400 640V1700Z" fill="var(--gold-lighter)"/><path d="M170 1700Q180 800 620 770T2400 730V1700Z" fill="var(--gold-lighter)"/>
+<g fill="none" stroke="var(--lightest)" stroke-width="5" opacity=".8"><circle cx="1185" cy="250" r="14"/><circle cx="1215" cy="190" r="9"/><circle cx="1178" cy="140" r="19"/><circle cx="70" cy="140" r="11"/><circle cx="40" cy="90" r="17"/></g>
+<g fill="none" stroke="var(--medium)" stroke-width="16" stroke-linecap="round"><path d="M330 716q-26-44 0-88t0-72M376 712q22-38 0-74t4-60M1120 716q-28-44 0-92t0-90"/></g>
+<path d="M560 150h34v-92h54v24h-28v68h60q22 0 24 22l10 60H520l10-60q3-22 30-22z" fill="var(--accent-bright)"/><circle cx="648" cy="70" r="11" fill="var(--gold)"/>
+<path d="M1080 300l90-70v250l-90-70z" fill="var(--accent-bright)"/><path d="M1172 300q34-52 24 40q12 96-24 60z" fill="var(--gold)"/>
+<path d="M240 200H960Q1130 210 1130 355T960 520H240Q70 510 70 355T240 200Z" fill="var(--accent-bright)"/><path d="M78 400Q100 512 240 520H960Q1110 510 1126 400Q1090 480 960 484H240Q110 480 78 400Z" fill="var(--accent-bright)"/>
+<circle cx="118" cy="350" r="28" fill="var(--lighter)" stroke="var(--darkest)" stroke-width="7"/>
+<a class="room" data-room="bunk" href="#bunk" tabindex="-1"><path d="M170 235h200v230H170z" fill="var(--mediumorchid)"/><path d="M170 425h200v40H170z" fill="var(--mediumorchid-darker)"/>
+<circle cx="270" cy="290" r="25" fill="var(--lighter)" stroke="var(--mediumorchid-darker)" stroke-width="7"/><path d="M190 380h160v14H190zM194 394h8v36h-8zM338 394h8v36h-8z" fill="var(--gold)"/><path d="M192 366h158v16H192z" fill="var(--lightest)"/><path d="M232 366q10-34 60-30q52 0 56 30z" fill="var(--lighter)"/><circle cx="214" cy="352" r="16" fill="var(--gold-lighter)"/><path d="M198 350q2-20 20-17q16 2 13 14q-18-8-33 3z" fill="var(--gold-darker)"/><path d="M208 354q4 4 8 0" fill="none" stroke="var(--gold-darker)" stroke-width="2.5"/>
+<g class="tag"><path d="M205 255h84v24h-84z" fill="var(--lightest)"/><text x="213" y="271">naps a lot</text></g><path class="cover" d="M170 235h200v230H170z"/></a>
+<a class="room" data-room="galley" href="#galley" tabindex="-1"><path d="M385 235h200v230H385z" fill="var(--gold)"/><path d="M385 425h200v40H385z" fill="var(--gold-darker)"/>
+<path d="M400 370h170v60H400z" fill="var(--medium)"/><path d="M394 360h182v12H394z" fill="var(--lightest)"/><circle cx="430" cy="398" r="5" fill="var(--lightest)"/><circle cx="450" cy="398" r="5" fill="var(--lightest)"/><path d="M480 384h76v34h-76z" fill="var(--darker)"/><path d="M412 326h58v36h-58z" fill="var(--accent-bright)"/><path d="M406 320h70v8h-70zM436 312h10v9h-10z" fill="var(--darkest)"/><path d="M426 304q-8-12 0-22M446 302q8-12 0-24" fill="none" stroke="var(--lightest)" stroke-width="5" stroke-linecap="round"/><path d="M490 300h82v7h-82z" fill="var(--gold-darker)"/><path d="M496 276h16v24h-16zM518 270h14v30h-14zM540 280h22v20h-22z" fill="var(--accent-bright)"/><path d="M518 278h14v8h-14z" fill="var(--lightest)"/><path d="M520 340h34q-2 20-17 20t-17-20z" fill="var(--mediumorchid)"/>
+<g class="tag"><path d="M462 316h116v23H462z" fill="var(--lightest)"/><text x="470" y="332">a comic, half done</text></g><path class="cover" d="M385 235h200v230H385z"/></a>
+<a class="room" data-room="workshop" href="#workshop" tabindex="-1"><path d="M600 235h200v230H600z" fill="var(--medium)"/><path d="M600 425h200v40H600z" fill="var(--darker)"/>
+<path d="M616 372h168v12H616zM626 384h10v46h-10zM764 384h10v46h-10z" fill="var(--gold-darker)"/><path d="M618 252h110v62H618z" fill="var(--darker)"/><path d="M634 262v32M656 262v24M628 294h12v8h-12zM652 262h20v8h-20z" stroke="var(--gold)" stroke-width="5" fill="var(--gold)"/><path d="M700 262l-14 34M686 262l14 34" stroke="var(--lightest)" stroke-width="5"/><path d="M660 330h50v42h-50z" fill="var(--gold)"/><circle cx="675" cy="348" r="6" fill="var(--darkest)"/><circle cx="696" cy="348" r="6" fill="var(--darkest)"/><path d="M674 360h24M685 330v-14" stroke="var(--darkest)" stroke-width="4"/><circle cx="685" cy="313" r="5" fill="var(--accent-bright)"/><path d="M650 344h10v18h-10zM710 344h10v18h-10z" fill="var(--accent-bright)"/><path d="M738 340h28v32h-28z" fill="var(--lightest)"/><path d="M744 340l-4-26M752 340v-32M760 340l5-24" stroke="var(--accent-bright)" stroke-width="5"/>
+<g class="tag"><path d="M700 282h92v24h-92z" fill="var(--lightest)"/><text x="708" y="298">robot, mostly</text></g><path class="cover" d="M600 235h200v230H600z"/></a>
+<a class="room" data-room="radio" href="#radio" tabindex="-1"><path d="M815 235h200v230H815z" fill="var(--accent-lighter)"/><path d="M815 425h200v40H815z" fill="var(--accent-bright)"/>
+<path d="M840 330h150v86H840z" fill="var(--darkest)"/><circle cx="874" cy="372" r="24" fill="var(--lighter)"/><path d="M874 372l14-15" stroke="var(--lightest)" stroke-width="4"/><path d="M912 346h62v24h-62z" fill="var(--gold)"/><circle cx="922" cy="394" r="8" fill="var(--accent-bright)"/><circle cx="944" cy="394" r="8" fill="var(--lightest)"/><circle cx="966" cy="394" r="8" fill="var(--lightest)"/><path d="M832 416h166v10H832z" fill="var(--gold-darker)"/><path d="M970 330l14-62" stroke="var(--darkest)" stroke-width="5"/><circle cx="985" cy="264" r="8" fill="var(--gold)"/><path d="M836 258h60v42h-60z" fill="var(--lightest)"/><path d="M836 258l30 24l30-24" fill="none" stroke="var(--accent-bright)" stroke-width="4"/>
+<g class="tag"><path d="M880 302h82v23h-82z" fill="var(--lightest)"/><text x="888" y="318">over to you</text></g><path class="cover" d="M815 235h200v230H815z"/></a>
+</g></svg></div>
+<div class="steps">
+<!-- data-frame is the part of the drawing to show: x, y, width and height in the drawing's own units. -->
+<div class="step" id="everything" data-frame="10 30 1200 580"><h1>Come aboard</h1><p>Scroll, or pick a room. The drawing stays put while the camera moves through it.</p>
+<nav class="controls" aria-label="Rooms"><a class="button" href="#bunk">About</a><a class="button" href="#galley">Now</a><a class="button" href="#workshop">Projects</a><a class="button" href="#radio">Contact</a></nav></div>
+<div class="step" id="bunk" data-frame="170 235 200 230"><h2>The bunk room</h2><p>Sample text. An About page fits here: who lives aboard, and why.</p></div>
+<div class="step" id="galley" data-frame="385 235 200 230"><h2>The galley</h2><p>Sample text. Something is always on the stove, so this is the place for work in progress.</p></div>
+<div class="step" id="workshop" data-frame="600 235 200 230"><h2>The workshop</h2><p>Sample text. Finished projects live on these shelves.</p></div>
+<div class="step" id="radio" data-frame="815 235 200 230"><h2>The radio room</h2><p>Sample text. Contact details go here, next to the radio.</p></div>
+</div>
+</section>
+<section class="page"><h2>The page carries on</h2><p class="introduction">The drawing lets go here and normal scrolling resumes.</p></section>
+</main>
+<script type="module">
+const wideViewMargin = 0.97; /* how much of the stage the whole drawing fills */
+const roomMargin = 0.86; /* how much of the stage a single room fills */
+const triggerLine = 60; /* how far down the screen, in percent, a step becomes current */
+const scene = document.querySelector('.scene');
+const stage = document.querySelector('.stage');
+const drawing = stage.querySelector('svg');
+const camera = document.querySelector('.camera');
+const steps = [...document.querySelectorAll('.step')];
+const rooms = [...document.querySelectorAll('.room')];
+let currentStep = steps[0];
+/* Fit the current step's frame inside the stage, centered. */
+const aimCamera = () => {
+  const stageWidth = stage.clientWidth;
+  const stageHeight = stage.clientHeight;
+  const [frameX, frameY, frameWidth, frameHeight] = currentStep.dataset.frame.split(' ').map(Number);
+  const margin = currentStep === steps[0] ? wideViewMargin : roomMargin;
+  const scale = Math.min(stageWidth / frameWidth, stageHeight / frameHeight) * margin;
+  const moveX = stageWidth / 2 - (frameX + frameWidth / 2) * scale;
+  const moveY = stageHeight / 2 - (frameY + frameHeight / 2) * scale;
+  drawing.setAttribute('viewBox', `0 0 ${stageWidth} ${stageHeight}`);
+  camera.style.transform = `translate(${moveX}px, ${moveY}px) scale(${scale})`;
+};
+/* Scrolling only chooses the stop. The CSS transition does the moving. */
+const showStep = step => {
+  currentStep = step;
+  scene.dataset.stop = step.id;
+  rooms.forEach(room => room.classList.toggle('current', room.dataset.room === step.id));
+  camera.classList.add('gliding');
+  aimCamera();
+};
+/* These margins leave a line of no height across the screen. Whichever step crosses it is current. */
+const stepWatcher = new IntersectionObserver(
+  crossings => {
+    for (const crossing of crossings) if (crossing.isIntersecting && crossing.target !== currentStep) showStep(crossing.target);
+  },
+  { rootMargin: `-${triggerLine}% 0px -${100 - triggerLine}% 0px` }
+);
+steps.forEach(step => stepWatcher.observe(step));
+new ResizeObserver(() => {
+  camera.classList.remove('gliding');
+  aimCamera();
+}).observe(stage);
+</script>
+</body>
+</html>

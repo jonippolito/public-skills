@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<!-- A working palette built from one color. Change --medium, then adjust the numbers. The rules are in references/color.md. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palette template</title>
+<style>
+:root {
+  /* In oklch(from color l c h), l is lightness from 0 to 1, c is vividness and h is the hue angle. */
+  --medium: teal; /* start here, with a color that is neither very light nor very dark */
+  --lightest: oklch(from var(--medium) .96 .025 h);
+  --lighter: oklch(from var(--medium) .88 .06 h);
+  --darker: oklch(from var(--medium) .4 calc(c * .8) h);
+  --darkest: oklch(from var(--medium) .25 .05 h);
+  --accent: oklch(from var(--medium) .48 .15 calc(h + 210)); /* 150 or 210 */
+  --body-font: Verdana, "DejaVu Sans", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: clamp(20px, 5vw, 60px); background: var(--lighter); color: var(--darkest); font: 1.05rem/1.6 var(--body-font); }
+h1 { margin: 0; line-height: 1.1; }
+a { color: var(--accent); }
+.proportions { display: grid; grid-template-columns: 60fr 30fr 10fr; margin-block: 24px; min-height: 200px; }
+.proportions > * { padding: 14px; }
+.surface { background: var(--lightest); }
+.brand { background: var(--darker); color: var(--lightest); }
+.accent { background: var(--accent); }
+.swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); margin: 0; padding: 0; list-style: none; }
+.swatches li { padding: 40px 12px 12px; background: var(--swatch); }
+.on-dark { color: var(--lightest); }
+/* Plain copies of the relative colors, for browsers from before late 2024. */
+@supports not (color: oklch(from red l c h)) {
+  :root {
+    --lightest: hsl(180 59% 92%);
+    --lighter: hsl(178 54% 78%);
+    --darker: hsl(180 100% 16%);
+    --darkest: hsl(180 100% 8%);
+    --accent: hsl(21 100% 31%);
+  }
+}
+</style>
+</head>
+<body>
+<h1>One color, five shades and an accent</h1>
+<p>Body text is the darkest shade, never pure black. <a href="#sample">Links use the accent</a>, from the split-opposite side of the color wheel.</p>
+<div class="proportions"><div class="surface">Surfaces, 60%</div><div class="brand">Brand, 30%</div><div class="accent" title="Accent, 10%"></div></div>
+<ul class="swatches"><li style="--swatch: var(--lightest)">lightest</li><li style="--swatch: var(--lighter)">lighter</li><li class="on-dark" style="--swatch: var(--medium)">medium</li><li class="on-dark" style="--swatch: var(--darker)">darker</li><li class="on-dark" style="--swatch: var(--darkest)">darkest</li><li class="on-dark" style="--swatch: var(--accent)">accent</li></ul>
+</body>
+</html>

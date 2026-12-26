@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<!-- Pop-up book. How and when to use it: references/playful/techniques/pop_up_book.md. Names, text and drawings are samples. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pop-up book</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ribeye&display=swap">
+<style>
+:root {
+  /* Interface: one main color, its shades, and an accent 150 degrees around the color wheel. */
+  --medium: chocolate;
+  --surface: oklch(from var(--medium) 0.86 0.08 h);
+  --lightest: oklch(from var(--medium) 0.96 0.025 h);
+  --lighter: oklch(from var(--medium) 0.82 calc(c * 0.75) h);
+  --darker: oklch(from var(--medium) 0.4 calc(c * 0.8) h);
+  --darkest: oklch(from var(--medium) 0.25 0.05 h);
+  --accent: oklch(from var(--medium) 0.48 0.15 calc(h + 150));
+  --accent-bright: oklch(from var(--medium) 0.64 0.17 calc(h + 150));
+  --accent-lighter: oklch(from var(--medium) 0.8 0.11 calc(h + 150));
+  --accent-darker: oklch(from var(--medium) 0.37 0.12 calc(h + 150));
+  /* Extra hues, used only in the drawings. */
+  --gold: gold;
+  --gold-lighter: oklch(from var(--gold) 0.92 0.07 h);
+  --gold-darker: oklch(from var(--gold) 0.48 0.1 calc(h - 28));
+  --olivedrab: olivedrab;
+  --olivedrab-lighter: oklch(from var(--olivedrab) 0.8 calc(c * 0.7) h);
+  --olivedrab-darker: oklch(from var(--olivedrab) 0.36 calc(c * 0.8) h);
+  --olivedrab-lightest: oklch(from var(--olivedrab) 0.86 calc(c * 0.7) h);
+  --accent-lightest: oklch(from var(--medium) 0.87 0.1 calc(h + 150));
+  --heading-font: 'Ribeye', serif;
+  --body-font: Verdana, 'DejaVu Sans', sans-serif;
+  --table-tilt: 52deg;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--darkest);
+  font: 1.05rem/1.6 var(--body-font);
+  overflow-x: clip;
+}
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+}
+h1,
+h2 {
+  font-family: var(--heading-font);
+  font-weight: 400;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2.2rem, 5vw, 3.8rem);
+}
+h2 {
+  font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+}
+a {
+  color: var(--accent);
+}
+button,
+.button {
+  font: 700 1rem/1.2 var(--body-font);
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-bottom: 4px solid var(--darkest);
+  background: var(--darker);
+  color: var(--lightest);
+  cursor: pointer;
+  text-decoration: none;
+}
+button[aria-pressed='true'] {
+  background: var(--lightest);
+  color: var(--darkest);
+  border-color: var(--accent);
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.page {
+  max-width: 1240px;
+  margin: auto;
+  padding: clamp(24px, 5vw, 60px) max(16px, 4vw);
+}
+.introduction {
+  max-width: 38em;
+  margin-top: 10px;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+.demo {
+  margin-top: 24px;
+}
+.stage {
+  height: clamp(210px, 36vw, 440px);
+  perspective: 1500px;
+  perspective-origin: 50% 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow-x: clip;
+  cursor: pointer;
+}
+/* The book lies on a table, tilted away. Everything inside shares one 3D space. */
+.book {
+  position: relative;
+  width: min(92%, 820px);
+  aspect-ratio: 2 / 1;
+  transform: rotateX(var(--table-tilt));
+  transform-origin: 50% 100%;
+  transform-style: preserve-3d;
+  margin-bottom: 5%;
+}
+.left-page,
+.right-page,
+.leaf,
+.leaf-side {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+}
+.left-page,
+.right-page {
+  box-shadow: 0 10px 0 var(--darker);
+}
+.left-page {
+  left: 0;
+  border-radius: 10px 0 0 4px;
+}
+.right-page {
+  left: 50%;
+  border-radius: 0 10px 4px 0;
+}
+.leaf {
+  left: 50%;
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+  visibility: hidden;
+}
+.leaf-side {
+  left: 0;
+  width: 100%;
+  backface-visibility: hidden;
+}
+.leaf-side.back {
+  transform: rotateY(180deg);
+}
+/* A piece is hinged at its bottom edge and lies flat until it is raised. */
+.piece {
+  position: absolute;
+  transform-origin: 50% 100%;
+  visibility: hidden;
+  pointer-events: none;
+}
+.piece svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.captions {
+  min-height: 7.5em;
+  margin-top: 18px;
+}
+.captions p {
+  margin-top: 6px;
+}
+button[aria-disabled='true'] {
+  background: transparent;
+  color: var(--darker);
+  cursor: default;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+/* Plain copies of the relative colors, for browsers from before late 2024. */
+@supports not (color: oklch(from red l c h)) {
+  :root {
+    --surface: hsl(21 96% 81%);
+    --lightest: hsl(21 100% 95%);
+    --lighter: hsl(22 100% 75%);
+    --darker: hsl(22 100% 24%);
+    --darkest: hsl(24 70% 12%);
+    --accent: hsl(185 100% 25%);
+    --accent-bright: hsl(184 100% 35%);
+    --accent-lighter: hsl(183 64% 60%);
+    --accent-darker: hsl(186 100% 17%);
+    --gold-lighter: hsl(47 74% 82%);
+    --gold-darker: hsl(35 81% 28%);
+    --olivedrab-lighter: hsl(84 39% 65%);
+    --olivedrab-darker: hsl(81 100% 14%);
+    --olivedrab-lightest: hsl(84 50% 73%);
+    --accent-lightest: hsl(183 77% 71%);
+  }
+}
+</style>
+</head>
+<body>
+<main class="page">
+<h1>Turn the page</h1>
+<div class="demo stage" aria-hidden="true"><div class="book"><div class="left-page"></div><div class="right-page"></div><div class="leaf"><div class="leaf-side front"></div><div class="leaf-side back"></div></div></div></div>
+<!-- One block per spread, in order. The drawings are in the script. -->
+<div class="captions" aria-live="polite">
+<div><h2>The garden</h2><p class="introduction">Sample text. The first spread could say who you are.</p></div>
+<div hidden><h2>The harbor</h2><p class="introduction">Sample text. The second could hold a project.</p></div>
+<div hidden><h2>The town at night</h2><p class="introduction">Sample text. The last could say how to get in touch.</p></div>
+</div>
+<div class="controls"><button id="back-button" aria-disabled="true">Back</button><button id="next-button" aria-disabled="false">Turn the page</button></div>
+</main>
+<script type="module">
+const foldTime = 260; /* milliseconds */
+const turnTime = 700;
+const raiseTime = 620;
+const raiseStagger = 90; /* the pause between one piece rising and the next */
+const hurriedPace = 2.2; /* how much faster the book turns while more clicks are waiting */
+const flat = 'rotateX(0deg)';
+const upright = 'rotateX(-88deg)';
+/* Each piece: left edge, foot and width, as percentages of the open book, then its drawing.
+   The foot is where the piece is hinged: 0 is the back of the book, 100 the front. List back to front. */
+const makeDrawing = (width, height, shapes) => `<svg viewBox="0 0 ${width} ${height}">${shapes}</svg>`;
+const drawTree = color =>
+  makeDrawing(
+    100,
+    140,
+    `<path d="M44 80h12v60H44z" fill="var(--gold-darker)"/><circle cx="50" cy="50" r="42" fill="${color}"/><circle cx="34" cy="42" r="7" fill="var(--medium)"/><circle cx="62" cy="62" r="7" fill="var(--medium)"/><circle cx="60" cy="28" r="7" fill="var(--medium)"/>`
+  );
+const drawHouse = (wall, roof) =>
+  makeDrawing(
+    100,
+    150,
+    `<path d="M8 56h84v94H8z" fill="${wall}"/><path d="M0 60L50 8l50 52z" fill="${roof}"/><path d="M22 74h20v22H22zM58 74h20v22H58z" fill="var(--gold)"/><path d="M40 112h20v38H40z" fill="${roof}"/>`
+  );
+const spreads = [
+  {
+    leftColor: 'var(--olivedrab-lighter)',
+    rightColor: 'var(--olivedrab-lightest)',
+    pieces: [
+      [8, 26, 84, makeDrawing(400, 110, '<path d="M0 110Q60 10 150 60T290 40T400 110z" fill="var(--olivedrab-darker)"/>')],
+      [14, 52, 17, drawTree('var(--olivedrab)')],
+      [68, 48, 19, drawTree('var(--olivedrab)')],
+      [
+        38,
+        74,
+        24,
+        makeDrawing(
+          120,
+          110,
+          '<path d="M14 100q30-6 70-4q14-2 14-30" fill="none" stroke="var(--gold)" stroke-width="16" stroke-linecap="round"/><circle cx="50" cy="60" r="36" fill="var(--medium)"/><path d="M50 60a10 10 0 1 1 10 10a20 20 0 0 1-22-22" fill="none" stroke="var(--lightest)" stroke-width="6"/><circle cx="96" cy="60" r="4" fill="var(--darkest)"/>'
+        )
+      ]
+    ]
+  },
+  {
+    leftColor: 'var(--accent-lighter)',
+    rightColor: 'var(--accent-lightest)',
+    pieces: [
+      [
+        58,
+        30,
+        15,
+        makeDrawing(
+          80,
+          170,
+          '<path d="M22 40h36l10 130H12z" fill="var(--lightest)"/><path d="M19 80h42l3 34H16z" fill="var(--medium)"/><path d="M24 14h32v28H24z" fill="var(--gold)"/><path d="M18 16L40 0l22 16z" fill="var(--darkest)"/>'
+        )
+      ],
+      [4, 48, 92, makeDrawing(400, 50, '<path d="M0 50V20q25-20 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0V50z" fill="var(--accent-bright)"/>')],
+      [
+        22,
+        66,
+        30,
+        makeDrawing(
+          150,
+          130,
+          '<path d="M72 6v84" stroke="var(--darkest)" stroke-width="5"/><path d="M78 10q50 30 48 72H78z" fill="var(--gold)"/><path d="M66 22Q30 50 26 82h40z" fill="var(--lightest)"/><path d="M10 92h130l-22 38H32z" fill="var(--medium)"/>'
+        )
+      ],
+      [4, 84, 92, makeDrawing(400, 44, '<path d="M0 44V20q25 20 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0V44z" fill="var(--accent-bright)"/>')]
+    ]
+  },
+  {
+    leftColor: 'var(--accent-darker)',
+    rightColor: 'var(--accent-bright)',
+    pieces: [
+      [
+        70,
+        20,
+        14,
+        makeDrawing(
+          80,
+          120,
+          '<path d="M40 60v60" stroke="var(--accent-darker)" stroke-width="4"/><circle cx="40" cy="36" r="34" fill="var(--gold)"/><circle cx="30" cy="28" r="6" fill="var(--gold)"/><circle cx="50" cy="44" r="8" fill="var(--gold)"/>'
+        )
+      ],
+      [10, 44, 20, drawHouse('var(--accent-bright)', 'var(--darkest)')],
+      [31, 42, 20, drawHouse('var(--medium)', 'var(--darker)')],
+      [52, 46, 20, drawHouse('var(--olivedrab)', 'var(--accent-darker)')],
+      [
+        66,
+        76,
+        14,
+        makeDrawing(
+          70,
+          100,
+          '<path d="M14 100q-6-60 22-60t22 60z" fill="var(--darkest)"/><path d="M18 46l2-28 14 14h6L52 18l2 28q-2 16-18 16T18 46z" fill="var(--darkest)"/><circle cx="29" cy="42" r="4" fill="var(--gold)"/><circle cx="44" cy="42" r="4" fill="var(--gold)"/>'
+        )
+      ]
+    ]
+  }
+];
+const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const stage = document.querySelector('.stage');
+const book = document.querySelector('.book');
+const leftPage = document.querySelector('.left-page');
+const rightPage = document.querySelector('.right-page');
+const leaf = document.querySelector('.leaf');
+const leafFront = document.querySelector('.leaf-side.front');
+const leafBack = document.querySelector('.leaf-side.back');
+const captions = [...document.querySelectorAll('.captions > div')];
+const backButton = document.querySelector('#back-button');
+const nextButton = document.querySelector('#next-button');
+let shownSpread = 0;
+let wantedSpread = 0;
+let isTurning = false;
+let runningAnimations = [];
+const makePiece = ([left, foot, width, drawing]) => {
+  const piece = document.createElement('div');
+  piece.className = 'piece';
+  piece.style.cssText = `left: ${left}%; bottom: ${100 - foot}%; width: ${width}%`;
+  piece.innerHTML = drawing;
+  book.append(piece);
+  return piece;
+};
+spreads.forEach(spread => {
+  spread.elements = spread.pieces.map(makePiece);
+});
+/* Show one spread standing still. */
+const settleOn = spreadNumber => {
+  leftPage.style.background = spreads[spreadNumber].leftColor;
+  rightPage.style.background = spreads[spreadNumber].rightColor;
+  leaf.style.visibility = 'hidden';
+  spreads.forEach((spread, number) =>
+    spread.elements.forEach(piece => {
+      piece.style.visibility = number === spreadNumber ? 'visible' : 'hidden';
+      piece.style.transform = number === spreadNumber ? upright : flat;
+    })
+  );
+};
+const currentPace = () => (Math.abs(wantedSpread - shownSpread) > 1 ? hurriedPace : 1);
+const setPace = () => runningAnimations.forEach(animation => animation.updatePlaybackRate(currentPace()));
+const swing = (element, start, end, options) => element.animate([{ transform: start }, { transform: end }], { fill: 'both', ...options });
+const finishAll = async animations => {
+  runningAnimations = animations;
+  setPace();
+  await Promise.all(animations.map(animation => animation.finished));
+};
+const cancelAll = animations => animations.forEach(animation => animation.cancel());
+/* Fold the scene down, turn the leaf, then raise the next scene. */
+const turnPage = async (oldNumber, newNumber) => {
+  const oldSpread = spreads[oldNumber];
+  const newSpread = spreads[newNumber];
+  const folding = oldSpread.elements.map(piece => swing(piece, upright, flat, { duration: foldTime, easing: 'ease-in' }));
+  await finishAll(folding);
+  oldSpread.elements.forEach(piece => {
+    piece.style.visibility = 'hidden';
+    piece.style.transform = flat;
+  });
+  cancelAll(folding);
+  /* The leaf belongs to two spreads: its front is the earlier one's right page, its back the later one's left. */
+  const earlierSpread = spreads[Math.min(oldNumber, newNumber)];
+  const laterSpread = spreads[Math.max(oldNumber, newNumber)];
+  leafFront.style.background = earlierSpread.rightColor;
+  leafBack.style.background = laterSpread.leftColor;
+  leftPage.style.background = earlierSpread.leftColor;
+  rightPage.style.background = laterSpread.rightColor;
+  leaf.style.visibility = 'visible';
+  const angles = newNumber > oldNumber ? ['rotateY(0deg)', 'rotateY(-180deg)'] : ['rotateY(-180deg)', 'rotateY(0deg)'];
+  const turning = [swing(leaf, ...angles, { duration: turnTime, easing: 'cubic-bezier(.5,0,.3,1)' })];
+  await finishAll(turning);
+  leftPage.style.background = newSpread.leftColor;
+  rightPage.style.background = newSpread.rightColor;
+  leaf.style.visibility = 'hidden';
+  cancelAll(turning);
+  newSpread.elements.forEach(piece => {
+    piece.style.visibility = 'visible';
+  });
+  const raising = newSpread.elements.map((piece, pieceNumber) => swing(piece, flat, upright, { duration: raiseTime, delay: pieceNumber * raiseStagger, easing: 'cubic-bezier(.3,1.5,.5,1)' }));
+  await finishAll(raising);
+  settleOn(newNumber);
+  cancelAll(raising);
+};
+/* Clicks only change wantedSpread. The book turns one leaf at a time until it gets there, so quick clicking riffles the pages. */
+const goTo = async spreadNumber => {
+  wantedSpread = Math.min(spreads.length - 1, Math.max(0, spreadNumber));
+  captions.forEach((caption, captionNumber) => {
+    caption.hidden = captionNumber !== wantedSpread;
+  });
+  backButton.setAttribute('aria-disabled', wantedSpread === 0);
+  nextButton.setAttribute('aria-disabled', wantedSpread === spreads.length - 1);
+  if (isTurning) return setPace();
+  isTurning = true;
+  while (shownSpread !== wantedSpread) {
+    const nextSpread = shownSpread + Math.sign(wantedSpread - shownSpread);
+    if (prefersReducedMotion.matches) settleOn(nextSpread);
+    else await turnPage(shownSpread, nextSpread);
+    shownSpread = nextSpread;
+  }
+  isTurning = false;
+};
+nextButton.addEventListener('click', () => goTo(wantedSpread + 1));
+backButton.addEventListener('click', () => goTo(wantedSpread - 1));
+/* Clicking either side of the book works too. */
+stage.addEventListener('click', event => {
+  const bookEdges = book.getBoundingClientRect();
+  goTo(wantedSpread + (event.clientX > bookEdges.left + bookEdges.width / 2 ? 1 : -1));
+});
+settleOn(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<!-- Poke the drawing. How and when to use it: references/playful/techniques/poke_the_drawing.md. Names, text and drawings are samples. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poke the drawing</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chicle&display=swap">
+<style>
+:root {
+  /* Interface: one main color, its shades, and an accent 210 degrees around the color wheel. */
+  --medium: seagreen;
+  --surface: oklch(from var(--medium) 0.87 0.08 h);
+  --lightest: oklch(from var(--medium) 0.96 0.025 h);
+  --lighter: oklch(from var(--medium) 0.82 calc(c * 0.75) h);
+  --darker: oklch(from var(--medium) 0.4 calc(c * 0.8) h);
+  --darkest: oklch(from var(--medium) 0.25 0.05 h);
+  --accent: oklch(from var(--medium) 0.48 0.15 calc(h + 210));
+  --accent-bright: oklch(from var(--medium) 0.64 0.17 calc(h + 210));
+  --accent-lighter: oklch(from var(--medium) 0.8 0.11 calc(h + 210));
+  --accent-darker: oklch(from var(--medium) 0.37 0.12 calc(h + 210));
+  /* Extra hues, used only in the drawings. */
+  --gold: gold;
+  --gold-lighter: oklch(from var(--gold) 0.92 0.07 h);
+  --gold-darker: oklch(from var(--gold) 0.48 0.1 calc(h - 28));
+  --heading-font: 'Chicle', cursive;
+  --body-font: Verdana, 'DejaVu Sans', sans-serif;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--darkest);
+  font: 1.05rem/1.6 var(--body-font);
+  overflow-x: clip;
+}
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+}
+h1,
+h2 {
+  font-family: var(--heading-font);
+  font-weight: 400;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2.2rem, 5vw, 3.8rem);
+}
+h2 {
+  font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+}
+a {
+  color: var(--accent);
+}
+button,
+.button {
+  font: 700 1rem/1.2 var(--body-font);
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-bottom: 4px solid var(--darkest);
+  background: var(--darker);
+  color: var(--lightest);
+  cursor: pointer;
+  text-decoration: none;
+}
+button[aria-pressed='true'] {
+  background: var(--lightest);
+  color: var(--darkest);
+  border-color: var(--accent);
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.page {
+  max-width: 1240px;
+  margin: auto;
+  padding: clamp(24px, 5vw, 60px) max(16px, 4vw);
+}
+.introduction {
+  max-width: 38em;
+  margin-top: 10px;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+.demo {
+  margin-top: 24px;
+}
+.play {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 20px 48px;
+  align-items: center;
+}
+.creature {
+  display: block;
+  width: 100%;
+  max-height: min(74vh, 110vw);
+  overflow: visible;
+  touch-action: manipulation;
+}
+.part {
+  cursor: pointer;
+}
+.part:focus {
+  outline: none;
+}
+/* A light edge around the focused part. It is a focus ring, so it only shows for keyboard users. */
+.part:focus-visible {
+  filter: drop-shadow(3px 0 0 var(--lightest)) drop-shadow(-3px 0 0 var(--lightest)) drop-shadow(0 3px 0 var(--lightest)) drop-shadow(0 -3px 0 var(--lightest));
+}
+.speech {
+  background: var(--lightest);
+  padding: 18px 22px;
+  font: clamp(1.4rem, 2.8vw, 2rem)/1.25 var(--heading-font);
+  min-height: 4.4em;
+  display: flex;
+  align-items: center;
+  clip-path: polygon(0 6%, 97% 0, 100% 92%, 12% 88%, 4% 100%, 5% 87%, 1% 86%);
+}
+.count {
+  margin-top: 14px;
+  font-weight: 700;
+}
+.prize {
+  margin-top: 10px;
+}
+.eyes-shut,
+.wincing .eyes-open {
+  visibility: hidden;
+}
+.wincing .eyes-shut {
+  visibility: visible;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+/* Plain copies of the relative colors, for browsers from before late 2024. */
+@supports not (color: oklch(from red l c h)) {
+  :root {
+    --surface: hsl(139 51% 78%);
+    --lightest: hsl(140 53% 93%);
+    --lighter: hsl(140 44% 71%);
+    --darker: hsl(151 83% 18%);
+    --darkest: hsl(146 64% 10%);
+    --accent: hsl(340 56% 40%);
+    --accent-bright: hsl(342 66% 60%);
+    --accent-lighter: hsl(346 90% 80%);
+    --accent-darker: hsl(340 62% 27%);
+    --gold-lighter: hsl(47 74% 82%);
+    --gold-darker: hsl(35 81% 28%);
+  }
+}
+</style>
+</head>
+<body>
+<main class="page">
+<h1>Go on, poke it</h1>
+<div class="demo play">
+<!-- data-pivot is the point a part swings around. data-reply is what it says. -->
+<svg class="creature" viewBox="0 0 440 440" role="group" aria-label="A round orange creature in a hat">
+<ellipse cx="220" cy="414" rx="140" ry="14" fill="var(--darkest)" opacity=".2"/>
+<g class="body" data-pivot="220 410">
+<g class="part" data-part="tail" data-pivot="330 340" data-reply="Careful. That’s how I steer." aria-label="Poke the tail"><path d="M322 356q70 10 72-44q0-30 26-34" fill="none" stroke="var(--accent-bright)" stroke-width="24" stroke-linecap="round"/><circle cx="420" cy="276" r="18" fill="var(--gold)"/></g>
+<g class="part" data-part="left ear" data-pivot="136 172" data-reply="I heard that." aria-label="Poke the left ear"><path d="M108 190Q60 110 96 74q50 20 70 90z" fill="var(--accent-bright)"/><path d="M116 170Q90 120 102 100q26 20 38 60z" fill="var(--accent-lighter)"/></g>
+<g class="part" data-part="right ear" data-pivot="304 172" data-reply="Wrong ear. Try the other one." aria-label="Poke the right ear"><path d="M332 190Q380 110 344 74q-50 20-70 90z" fill="var(--accent-bright)"/><path d="M324 170Q350 120 338 100q-26 20-38 60z" fill="var(--accent-lighter)"/></g>
+<g class="part" data-part="belly" data-pivot="220 410" data-reply="Oof. I just had lunch." aria-label="Poke the belly"><path d="M220 130C350 130 372 260 352 340C340 396 300 412 220 412S100 396 88 340C68 260 90 130 220 130Z" fill="var(--accent-lighter)"/><ellipse cx="220" cy="346" rx="84" ry="56" fill="var(--gold-lighter)"/><path d="M212 350l16 14M228 350l-16 14" stroke="var(--accent-bright)" stroke-width="5" stroke-linecap="round"/></g>
+<g class="eyes-open"><circle cx="172" cy="220" r="27" fill="var(--lightest)"/><circle cx="268" cy="220" r="27" fill="var(--lightest)"/><g class="pupils"><circle cx="172" cy="220" r="12" fill="var(--darkest)"/><circle cx="268" cy="220" r="12" fill="var(--darkest)"/></g></g>
+<path class="eyes-shut" d="M150 208l36 14-36 14M290 208l-36 14 36 14" fill="none" stroke="var(--darkest)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="part" data-part="nose" data-pivot="220 246" data-reply="Honk." aria-label="Poke the nose"><ellipse cx="220" cy="254" rx="30" ry="22" fill="var(--accent)"/><ellipse cx="211" cy="247" rx="8" ry="5" fill="var(--lightest)" opacity=".7"/></g>
+<g class="part" data-part="hat" data-pivot="220 140" data-hop="1" data-reply="It’s a very small hat. I know." aria-label="Poke the hat"><path d="M150 134h140v16H150z" fill="var(--darkest)"/><path d="M178 60h84v76h-84z" fill="var(--darkest)"/><path d="M178 112h84v16h-84z" fill="var(--accent)"/></g>
+</g></svg>
+<div><p class="speech" role="status">Please don’t poke me.</p><p class="count"></p><p class="prize" hidden>You found everything. <a href="#sample">Now say hello properly</a></p></div>
+</div>
+</main>
+<script type="module">
+const pokeStrength = 420; /* how hard a part is swung */
+const hatJump = 900;
+const bellySquash = 3.2;
+const winceTime = 420; /* milliseconds */
+const eyeReach = 12; /* how far the pupils can move */
+const timeStep = 1 / 240; /* seconds; small fixed steps keep the springs stable on slow and fast screens alike */
+const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const creature = document.querySelector('.creature');
+const body = document.querySelector('.body');
+const pupils = document.querySelector('.pupils');
+const speech = document.querySelector('.speech');
+const count = document.querySelector('.count');
+const prize = document.querySelector('.prize');
+const parts = [...document.querySelectorAll('.part')];
+const springs = [];
+const foundParts = new Set();
+let animationRequest = 0;
+let lastTime = 0;
+let timeOwed = 0;
+let winceTimer = 0;
+/* A spring is a value that wants to be 0. A poke changes its speed, never its value, so poking again during a wobble adds to it and doesn't jump. */
+const makeSpring = (stiffness, damping) => {
+  const spring = { value: 0, speed: 0, stiffness, damping };
+  springs.push(spring);
+  return spring;
+};
+const squash = makeSpring(220, 9);
+const lean = makeSpring(120, 7);
+const partSprings = new Map(parts.map(part => [part, { angle: makeSpring(170, 6), lift: makeSpring(90, 9) }]));
+const pivotOf = element => element.dataset.pivot.split(' ').map(Number);
+const drawCreature = () => {
+  /* What the body loses in height it gains in width, so it seems to keep its volume. */
+  const [footX, footY] = pivotOf(body);
+  body.setAttribute('transform', `translate(${footX} ${footY}) rotate(${lean.value}) scale(${1 + squash.value * 0.6} ${1 - squash.value}) translate(${-footX} ${-footY})`);
+  for (const [part, { angle, lift }] of partSprings) {
+    const [pivotX, pivotY] = pivotOf(part);
+    part.setAttribute('transform', `translate(0 ${-Math.abs(lift.value)}) rotate(${angle.value} ${pivotX} ${pivotY})`);
+  }
+};
+const moveSprings = () =>
+  springs.forEach(spring => {
+    spring.speed += (-spring.stiffness * spring.value - spring.damping * spring.speed) * timeStep;
+    spring.value += spring.speed * timeStep;
+  });
+const drawFrame = currentTime => {
+  timeOwed += Math.min(0.05, (currentTime - lastTime) / 1000);
+  lastTime = currentTime;
+  for (; timeOwed >= timeStep; timeOwed -= timeStep) moveSprings();
+  /* Stop once nothing visibly moves, so an idle page does no work. */
+  const isMoving = springs.some(spring => Math.abs(spring.value) > 0.002 || Math.abs(spring.speed) > 0.02);
+  if (!isMoving)
+    springs.forEach(spring => {
+      spring.value = 0;
+      spring.speed = 0;
+    });
+  drawCreature();
+  animationRequest = isMoving ? requestAnimationFrame(drawFrame) : 0;
+};
+const startMoving = () => {
+  if (animationRequest) return;
+  lastTime = performance.now();
+  timeOwed = 0;
+  animationRequest = requestAnimationFrame(drawFrame);
+};
+const updateCount = () => {
+  count.textContent = `${foundParts.size} of ${parts.length} pokes found`;
+  prize.hidden = foundParts.size < parts.length;
+};
+/* side is -1 when poked from the left and 1 from the right. Parts swing away from the finger. */
+const poke = (part, side) => {
+  speech.textContent = part.dataset.reply;
+  foundParts.add(part.dataset.part);
+  updateCount();
+  creature.classList.add('wincing');
+  clearTimeout(winceTimer);
+  winceTimer = setTimeout(() => creature.classList.remove('wincing'), winceTime);
+  if (prefersReducedMotion.matches) return;
+  const { angle, lift } = partSprings.get(part);
+  if (part.dataset.part === 'belly') {
+    squash.speed += bellySquash;
+    lean.speed -= side * 40;
+  } else {
+    angle.speed -= side * pokeStrength;
+    squash.speed += 0.9;
+    if (part.dataset.hop) lift.speed += hatJump;
+  }
+  startMoving();
+};
+creature.addEventListener('click', event => {
+  const part = event.target.closest('.part');
+  if (!part) return;
+  const partEdges = part.getBoundingClientRect();
+  poke(part, event.clientX < partEdges.left + partEdges.width / 2 ? -1 : 1);
+});
+creature.addEventListener('keydown', event => {
+  const part = event.target.closest('.part');
+  if (!part || event.repeat || (event.key !== 'Enter' && event.key !== ' ')) return;
+  event.preventDefault();
+  poke(part, 1);
+});
+/* The eyes look at wherever was last clicked or tapped. */
+addEventListener('pointerdown', event => {
+  const pupilEdges = pupils.getBoundingClientRect();
+  const distanceX = event.clientX - (pupilEdges.left + pupilEdges.width / 2);
+  const distanceY = event.clientY - (pupilEdges.top + pupilEdges.height / 2);
+  const distance = Math.hypot(distanceX, distanceY) || 1;
+  const reach = Math.min(eyeReach, distance / 8);
+  pupils.setAttribute('transform', `translate(${(distanceX / distance) * reach} ${(distanceY / distance) * reach})`);
+});
+/* SVG shapes aren't buttons, so say that they are and let the keyboard reach them. */
+parts.forEach(part => {
+  part.setAttribute('role', 'button');
+  part.tabIndex = 0;
+});
+updateCount();
+</script>
+</body>
+</html>

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<!-- Self-sorting pile. How and when to use it: references/playful/techniques/self_sorting_pile.md. Names, text and drawings are samples. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-sorting pile</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chelsea+Market&display=swap">
+<style>
+:root {
+  /* Interface: one main color, its shades, and an accent 210 degrees around the color wheel. */
+  --medium: olivedrab;
+  --surface: oklch(from var(--medium) 0.74 0.11 h);
+  --lightest: oklch(from var(--medium) 0.96 0.025 h);
+  --lighter: oklch(from var(--medium) 0.82 calc(c * 0.75) h);
+  --darker: oklch(from var(--medium) 0.4 calc(c * 0.8) h);
+  --darkest: oklch(from var(--medium) 0.25 0.05 h);
+  --accent: oklch(from var(--medium) 0.48 0.15 calc(h + 210));
+  --accent-bright: oklch(from var(--medium) 0.64 0.17 calc(h + 210));
+  --accent-lighter: oklch(from var(--medium) 0.8 0.11 calc(h + 210));
+  --accent-darker: oklch(from var(--medium) 0.37 0.12 calc(h + 210));
+  /* Extra hues, used only in the drawings. */
+  --gold: gold;
+  --gold-lighter: oklch(from var(--gold) 0.92 0.07 h);
+  --gold-darker: oklch(from var(--gold) 0.48 0.1 calc(h - 28));
+  --steelblue: steelblue;
+  --steelblue-lighter: oklch(from var(--steelblue) 0.8 calc(c * 0.7) h);
+  --steelblue-darker: oklch(from var(--steelblue) 0.36 calc(c * 0.8) h);
+  --heading-font: 'Chelsea Market', cursive;
+  --body-font: Verdana, 'DejaVu Sans', sans-serif;
+  --sort-time: 0.65s;
+  --sort-stagger: 35ms;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--darkest);
+  font: 1.05rem/1.6 var(--body-font);
+  overflow-x: clip;
+}
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+}
+h1,
+h2 {
+  font-family: var(--heading-font);
+  font-weight: 400;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2.2rem, 5vw, 3.8rem);
+}
+h2 {
+  font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+}
+a {
+  color: var(--accent);
+}
+button,
+.button {
+  font: 700 1rem/1.2 var(--body-font);
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-bottom: 4px solid var(--darkest);
+  background: var(--darker);
+  color: var(--lightest);
+  cursor: pointer;
+  text-decoration: none;
+}
+button[aria-pressed='true'] {
+  background: var(--lightest);
+  color: var(--darkest);
+  border-color: var(--accent);
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.page {
+  max-width: 1240px;
+  margin: auto;
+  padding: clamp(24px, 5vw, 60px) max(16px, 4vw);
+}
+.introduction {
+  max-width: 38em;
+  margin-top: 10px;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+.demo {
+  margin-top: 24px;
+}
+.desk {
+  position: relative;
+}
+/* A scrap's place is stored as plain numbers: x, y and tilt come from the layout, and the dragged pair from the mouse. */
+.scrap {
+  --dragged-x: 0;
+  --dragged-y: 0;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--scrap-width);
+  padding: 7px 7px 6px;
+  background: var(--lightest);
+  box-shadow: 0 4px 0 var(--darker);
+  font-size: 0.8rem;
+  line-height: 1.25;
+  font-weight: 700;
+  cursor: grab;
+  user-select: none;
+  transform: translate(calc((var(--x) + var(--dragged-x)) * 1px), calc((var(--y) + var(--dragged-y)) * 1px)) rotate(calc(var(--tilt) * 1deg));
+  transition: transform var(--sort-time) cubic-bezier(0.3, 1.25, 0.5, 1) calc(var(--order) * var(--sort-stagger));
+}
+.scrap.held {
+  transition: none;
+  cursor: grabbing;
+}
+.scrap svg {
+  display: block;
+  width: 100%;
+  margin-bottom: 5px;
+}
+.heading {
+  position: absolute;
+  top: 0;
+  font: 1.35rem/1.1 var(--heading-font);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.desk:not([data-sort='mess']) .heading {
+  opacity: 1;
+  transition-delay: 0.4s;
+}
+.status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+/* Plain copies of the relative colors, for browsers from before late 2024. */
+@supports not (color: oklch(from red l c h)) {
+  :root {
+    --surface: hsl(84 36% 57%);
+    --lightest: hsl(87 47% 93%);
+    --lighter: hsl(84 45% 67%);
+    --darker: hsl(79 100% 16%);
+    --darkest: hsl(83 62% 9%);
+    --accent: hsl(312 47% 38%);
+    --accent-bright: hsl(313 50% 58%);
+    --accent-lighter: hsl(316 65% 78%);
+    --accent-darker: hsl(311 52% 26%);
+    --gold-lighter: hsl(47 74% 82%);
+    --gold-darker: hsl(35 81% 28%);
+    --steelblue-lighter: hsl(208 63% 75%);
+    --steelblue-darker: hsl(206 71% 23%);
+  }
+}
+</style>
+</head>
+<body>
+<main class="page">
+<h1>Tidy the pile</h1>
+<p class="introduction">Sort the desk, then sort it another way. With a mouse, you can also drag things around.</p>
+<div class="controls"><button data-sort="kind" aria-pressed="false">By kind</button><button data-sort="year" aria-pressed="false">By year</button><button data-sort="mess" aria-pressed="true">Make a mess</button></div>
+<div class="demo desk" data-sort="mess"></div>
+<p class="status" role="status"></p>
+</main>
+<script type="module">
+const smallestScrap = 98; /* pixels */
+const largestScrap = 168;
+const labelHeight = 50; /* room under each picture for its name */
+const tidyTilts = [-1.5, 1.2, -0.8]; /* degrees, left in so sorted scraps still look like paper */
+/* A hand-placed mess: left and top as fractions of the free space, then tilt in degrees. */
+const messyPlaces = [
+  [0.02, 0.05, -9],
+  [0.3, 0, 6],
+  [0.62, 0.07, -5],
+  [0.82, 0.02, 11],
+  [0.12, 0.36, 8],
+  [0.45, 0.3, -7],
+  [0.74, 0.4, 4],
+  [0.28, 0.62, -4],
+  [0.58, 0.63, 9]
+];
+const columnsFor = { kind: ['Drawings', 'Games', 'Objects'], year: ['2024', '2025', '2026'] };
+const items = [
+  {
+    name: 'Snail, sleepy',
+    kind: 'Drawings',
+    year: '2026',
+    background: 'var(--steelblue-lighter)',
+    drawing:
+      '<circle cx="46" cy="34" r="17" fill="var(--accent-bright)"/><path d="M46 34a6 6 0 1 1 6 6a11 11 0 0 1-12-12" fill="none" stroke="var(--lightest)" stroke-width="3"/><path d="M22 52h50q10-2 8-20" fill="none" stroke="var(--gold)" stroke-width="8" stroke-linecap="round"/>'
+  },
+  {
+    name: 'Dot maze',
+    kind: 'Games',
+    year: '2024',
+    background: 'var(--darkest)',
+    drawing: '<path d="M14 12h72v42H28V26h40v14H42" fill="none" stroke="var(--gold)" stroke-width="4"/><circle cx="48" cy="33" r="5" fill="var(--accent-bright)"/>'
+  },
+  {
+    name: 'Pike kite',
+    kind: 'Objects',
+    year: '2026',
+    background: 'var(--gold-lighter)',
+    drawing: '<path d="M50 8l22 22-22 28-22-28z" fill="var(--steelblue)"/><path d="M50 58q12 2 8 8" stroke="var(--darkest)" stroke-width="3" fill="none"/>'
+  },
+  {
+    name: 'Heron on car',
+    kind: 'Drawings',
+    year: '2025',
+    background: 'var(--gold)',
+    drawing:
+      '<path d="M14 50q2-14 20-14h30q20 2 22 14z" fill="var(--accent-bright)"/><circle cx="30" cy="52" r="7" fill="var(--darkest)"/><circle cx="70" cy="52" r="7" fill="var(--darkest)"/><path d="M50 36V24q-10-4 2-14l12 4M50 26q-12 0-14 6" fill="none" stroke="var(--darkest)" stroke-width="4"/>'
+  },
+  {
+    name: 'Old radio',
+    kind: 'Objects',
+    year: '2024',
+    background: 'var(--accent-lighter)',
+    drawing:
+      '<path d="M22 20h56v34H22z" fill="var(--lightest)"/><circle cx="38" cy="37" r="9" fill="var(--darkest)"/><path d="M54 30h16M54 38h16M66 20l8-14" stroke="var(--darkest)" stroke-width="3"/>'
+  },
+  {
+    name: 'Snail race',
+    kind: 'Games',
+    year: '2025',
+    background: 'var(--medium)',
+    drawing:
+      '<path d="M0 22h100M0 44h100" stroke="var(--lightest)" stroke-width="2" stroke-dasharray="6 5"/><circle cx="30" cy="12" r="7" fill="var(--accent-bright)"/><circle cx="66" cy="33" r="7" fill="var(--gold)"/><circle cx="48" cy="55" r="7" fill="var(--steelblue)"/>'
+  },
+  {
+    name: 'Left boot',
+    kind: 'Drawings',
+    year: '2024',
+    background: 'var(--steelblue-lighter)',
+    drawing: '<path d="M36 8h20v28q20 2 20 20H36z" fill="var(--gold-darker)"/><path d="M36 54h40" stroke="var(--darkest)" stroke-width="5"/>'
+  },
+  {
+    name: 'Pop-up pier',
+    kind: 'Objects',
+    year: '2025',
+    background: 'var(--steelblue-lighter)',
+    drawing: '<path d="M10 34h80v6H10zM20 40v22M44 40v22M68 40v22" stroke="var(--accent-bright)" stroke-width="4" fill="var(--accent-bright)"/><path d="M52 34V18l12-8 12 8v16z" fill="var(--gold)"/>'
+  },
+  {
+    name: 'One button',
+    kind: 'Games',
+    year: '2026',
+    background: 'var(--accent-bright)',
+    drawing: '<ellipse cx="50" cy="42" rx="26" ry="13" fill="var(--darkest)"/><ellipse cx="50" cy="34" rx="22" ry="11" fill="var(--gold)"/>'
+  }
+];
+const desk = document.querySelector('.desk');
+const controls = document.querySelector('.controls');
+const buttons = [...controls.querySelectorAll('button')];
+const status = document.querySelector('.status');
+const drawScrap = (item, itemNumber) =>
+  `<div class="scrap" style="--order: ${itemNumber}"><svg viewBox="0 0 100 66" aria-hidden="true"><path d="M0 0h100v66H0z" fill="${item.background}"/>${item.drawing}</svg>${item.name}</div>`;
+desk.innerHTML = items.map(drawScrap).join('') + '<strong class="heading"></strong>'.repeat(3);
+const scraps = [...desk.querySelectorAll('.scrap')];
+const headings = [...desk.querySelectorAll('.heading')];
+let highestLayer = scraps.length;
+let lastDeskWidth = 0;
+/* Work out numbers for every scrap. CSS moves them there. */
+const layOutDesk = () => {
+  const sort = desk.dataset.sort;
+  const columns = columnsFor[sort];
+  const deskWidth = desk.clientWidth;
+  const columnWidth = deskWidth / 3;
+  const scrapWidth = Math.min(largestScrap, Math.max(smallestScrap, deskWidth * 0.17));
+  const scrapHeight = scrapWidth * 0.66 + labelHeight;
+  const filled = [0, 0, 0];
+  desk.style.setProperty('--scrap-width', `${scrapWidth}px`);
+  desk.style.height = `${scrapHeight * 3 + 64}px`;
+  scraps.forEach((scrap, scrapNumber) => {
+    let [left, top, tilt] = messyPlaces[scrapNumber];
+    left *= deskWidth - scrapWidth;
+    top = top * (scrapHeight * 3 + 20) + 10;
+    if (columns) {
+      const column = columns.indexOf(items[scrapNumber][sort]);
+      left = Math.min(columnWidth * column, deskWidth - scrapWidth);
+      top = 38 + filled[column] * (scrapHeight + 6);
+      tilt = tidyTilts[filled[column]];
+      filled[column]++;
+    }
+    scrap.style.setProperty('--x', left);
+    scrap.style.setProperty('--y', top);
+    scrap.style.setProperty('--tilt', tilt);
+  });
+  if (columns)
+    headings.forEach((heading, column) => {
+      heading.textContent = columns[column];
+      heading.style.left = `${columnWidth * column}px`;
+    });
+};
+const describeColumn = (sort, column) =>
+  `${column}: ${items
+    .filter(item => item[sort] === column)
+    .map(item => item.name)
+    .join(', ')}.`;
+controls.addEventListener('click', event => {
+  const sort = event.target.dataset.sort;
+  if (!sort) return;
+  desk.dataset.sort = sort;
+  buttons.forEach(button => button.setAttribute('aria-pressed', button === event.target));
+  scraps.forEach(scrap => {
+    scrap.style.setProperty('--dragged-x', 0);
+    scrap.style.setProperty('--dragged-y', 0);
+  });
+  layOutDesk();
+  /* The new order is only visible, so say it for screen readers. */
+  status.textContent = sort === 'mess' ? 'Back to a mess.' : columnsFor[sort].map(column => describeColumn(sort, column)).join(' ');
+});
+/* Dragging is for a mouse or pen only. On a touch screen it would fight with scrolling the page. */
+const startDragging = pressEvent => {
+  if (pressEvent.pointerType === 'touch' || pressEvent.button) return;
+  pressEvent.preventDefault();
+  const scrap = pressEvent.currentTarget;
+  const startX = pressEvent.clientX - Number(scrap.style.getPropertyValue('--dragged-x'));
+  const startY = pressEvent.clientY - Number(scrap.style.getPropertyValue('--dragged-y'));
+  scrap.setPointerCapture(pressEvent.pointerId);
+  scrap.classList.add('held');
+  scrap.style.zIndex = ++highestLayer;
+  scrap.onpointermove = moveEvent => {
+    scrap.style.setProperty('--dragged-x', moveEvent.clientX - startX);
+    scrap.style.setProperty('--dragged-y', moveEvent.clientY - startY);
+  };
+  scrap.onpointerup = scrap.onpointercancel = () => {
+    scrap.classList.remove('held');
+    scrap.onpointermove = scrap.onpointerup = scrap.onpointercancel = null;
+  };
+};
+scraps.forEach(scrap => scrap.addEventListener('pointerdown', startDragging));
+new ResizeObserver(() => {
+  if (desk.clientWidth === lastDeskWidth) return;
+  lastDeskWidth = desk.clientWidth;
+  layOutDesk();
+}).observe(desk);
+</script>
+</body>
+</html>

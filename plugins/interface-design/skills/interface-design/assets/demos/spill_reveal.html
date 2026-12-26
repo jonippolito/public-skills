@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<!-- Spill reveal. How and when to use it: references/playful/techniques/spill_reveal.md. Names, text and drawings are samples. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spill reveal</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch&display=swap">
+<style>
+:root {
+  /* Interface: one main color, its shades, and an accent 210 degrees around the color wheel. */
+  --medium: mediumseagreen;
+  --surface: oklch(from var(--medium) 0.93 0.04 h);
+  --lightest: oklch(from var(--medium) 0.96 0.025 h);
+  --lighter: oklch(from var(--medium) 0.82 calc(c * 0.75) h);
+  --darker: oklch(from var(--medium) 0.4 calc(c * 0.8) h);
+  --darkest: oklch(from var(--medium) 0.25 0.05 h);
+  --accent: oklch(from var(--medium) 0.48 0.15 calc(h + 210));
+  --accent-bright: oklch(from var(--medium) 0.64 0.17 calc(h + 210));
+  --accent-lighter: oklch(from var(--medium) 0.8 0.11 calc(h + 210));
+  --accent-darker: oklch(from var(--medium) 0.37 0.12 calc(h + 210));
+  /* Extra hues, used only in the drawings. */
+  --gold: gold;
+  --gold-lighter: oklch(from var(--gold) 0.92 0.07 h);
+  --gold-darker: oklch(from var(--gold) 0.48 0.1 calc(h - 28));
+  --midnight: midnightblue;
+  --midnight-lightest: oklch(from var(--midnight) 0.58 0.11 h);
+  --midnight-lighter: oklch(from var(--midnight) 0.4 c h);
+  --midnight-darker: oklch(from var(--midnight) 0.16 0.06 h);
+  --heading-font: 'Grenze Gotisch', serif;
+  --body-font: Verdana, 'DejaVu Sans', sans-serif;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--darkest);
+  font: 1.05rem/1.6 var(--body-font);
+  overflow-x: clip;
+}
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+}
+h1,
+h2 {
+  font-family: var(--heading-font);
+  font-weight: 400;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2.2rem, 5vw, 3.8rem);
+}
+h2 {
+  font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+}
+a {
+  color: var(--accent);
+}
+button,
+.button {
+  font: 700 1rem/1.2 var(--body-font);
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-bottom: 4px solid var(--darkest);
+  background: var(--darker);
+  color: var(--lightest);
+  cursor: pointer;
+  text-decoration: none;
+}
+button[aria-pressed='true'] {
+  background: var(--lightest);
+  color: var(--darkest);
+  border-color: var(--accent);
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.page {
+  max-width: 1240px;
+  margin: auto;
+  padding: clamp(24px, 5vw, 60px) max(16px, 4vw);
+}
+.introduction {
+  max-width: 38em;
+  margin-top: 10px;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+.demo {
+  margin-top: 24px;
+}
+.frame {
+  cursor: pointer;
+}
+.scene {
+  view-transition-name: scene;
+}
+.scene svg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  max-height: 62vh;
+}
+@media (max-width: 760px) {
+  .scene svg {
+    aspect-ratio: 4 / 3;
+  }
+}
+/* Each world is a set of colors, plus the things that only exist there. */
+[data-world='day'] {
+  --sky: var(--lighter);
+  --far-hill: var(--medium);
+  --near-hill: var(--darker);
+  --wall: var(--lightest);
+  --roof: var(--accent);
+  --glass: var(--medium);
+  --trunk: var(--gold-darker);
+  --leaf: var(--darkest);
+}
+[data-world='night'] {
+  --sky: var(--midnight);
+  --far-hill: var(--midnight-lighter);
+  --near-hill: var(--darkest);
+  --wall: var(--midnight-lightest);
+  --roof: var(--midnight-darker);
+  --glass: var(--gold);
+  --trunk: var(--midnight-darker);
+  --leaf: var(--midnight-darker);
+}
+[data-world='sea'] {
+  --sky: var(--midnight-lightest);
+  --far-hill: var(--midnight-lighter);
+  --near-hill: var(--gold);
+  --wall: var(--medium);
+  --roof: var(--darkest);
+  --glass: var(--lightest);
+  --trunk: var(--accent);
+  --leaf: var(--accent-lighter);
+}
+.scene:not([data-world='day']) .day-only,
+.scene:not([data-world='night']) .night-only,
+.scene:not([data-world='sea']) .sea-only {
+  display: none;
+}
+.story {
+  margin-top: 14px;
+  font-weight: 700;
+  min-height: 1.6em;
+}
+/* Only the scene takes part. The rest of the page stays live and does not fade. */
+:root {
+  view-transition-name: none;
+}
+::view-transition {
+  pointer-events: none;
+}
+/* The old world stays underneath and the new one lies on top. The script opens it up as a circle. */
+::view-transition-old(scene),
+::view-transition-new(scene) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+/* Plain copies of the relative colors, for browsers from before late 2024. */
+@supports not (color: oklch(from red l c h)) {
+  :root {
+    --surface: hsl(137 48% 89%);
+    --lightest: hsl(140 53% 93%);
+    --lighter: hsl(141 51% 69%);
+    --darker: hsl(148 100% 17%);
+    --darkest: hsl(146 64% 10%);
+    --accent: hsl(340 56% 40%);
+    --accent-bright: hsl(343 66% 60%);
+    --accent-lighter: hsl(346 90% 80%);
+    --accent-darker: hsl(340 62% 27%);
+    --gold-lighter: hsl(47 74% 82%);
+    --gold-darker: hsl(35 81% 28%);
+    --midnight-lightest: hsl(229 39% 56%);
+    --midnight-lighter: hsl(234 50% 38%);
+    --midnight-darker: hsl(234 73% 9%);
+  }
+}
+</style>
+</head>
+<body>
+<main class="page">
+<h1>Spill another world</h1>
+<p class="introduction">Click anywhere in the picture, and the next world spreads from that spot.</p>
+<div class="demo frame"><div class="scene" data-world="day"><svg viewBox="0 0 1000 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<path d="M0 0h1000v500H0z" fill="var(--sky)"/>
+<g class="day-only"><circle cx="750" cy="165" r="50" fill="var(--gold)"/><path d="M170 130q0-34 38-34q14-28 48-20q34-10 44 24q36 0 34 30z" fill="var(--lightest)"/></g>
+<g class="night-only"><circle cx="750" cy="165" r="50" fill="var(--gold-lighter)"/><circle cx="772" cy="153" r="46" fill="var(--sky)"/><g fill="var(--lightest)"><circle cx="150" cy="70" r="4"/><circle cx="260" cy="150" r="3"/><circle cx="380" cy="60" r="4"/><circle cx="560" cy="120" r="3"/><circle cx="640" cy="50" r="4"/><circle cx="880" cy="170" r="4"/></g></g>
+<g class="sea-only"><g fill="none" stroke="var(--lightest)" stroke-width="4"><circle cx="640" cy="130" r="14"/><circle cx="664" cy="80" r="9"/><circle cx="636" cy="44" r="18"/></g><path d="M220 120q60-50 120 0l36-28v56l-36-28q-60 50-120 0z" fill="var(--gold)"/><circle cx="250" cy="114" r="6" fill="var(--darkest)"/><path d="M760 190q40-34 80 0l24-18v36l-24-18q-40 34-80 0z" fill="var(--accent-lighter)"/></g>
+<path d="M0 360Q200 240 420 330T800 300T1000 340V500H0z" fill="var(--far-hill)"/><path d="M0 430Q300 370 560 410T1000 400V500H0z" fill="var(--near-hill)"/>
+<path d="M430 240h150v176H430z" fill="var(--wall)"/><path d="M406 250l99-96 99 96z" fill="var(--roof)"/><path d="M452 272h40v44h-40zM518 272h40v44h-40z" fill="var(--glass)"/><path d="M484 344h42v72h-42z" fill="var(--roof)"/>
+<path d="M286 300h20v112h-20z" fill="var(--trunk)"/>
+<g class="day-only"><circle cx="296" cy="270" r="62" fill="var(--leaf)"/><path d="M700 412v-60" stroke="var(--medium)" stroke-width="8"/><circle cx="700" cy="338" r="22" fill="var(--accent-bright)"/><circle cx="700" cy="338" r="9" fill="var(--gold)"/></g>
+<g class="night-only"><circle cx="296" cy="270" r="62" fill="var(--leaf)"/><circle cx="280" cy="262" r="8" fill="var(--gold)"/><circle cx="306" cy="262" r="8" fill="var(--gold)"/><path d="M668 412q-4-54 30-54t30 54z" fill="var(--midnight-darker)"/><path d="M676 366l4-26 14 14h8l14-14 4 26z" fill="var(--midnight-darker)"/><circle cx="690" cy="366" r="4" fill="var(--gold)"/><circle cx="706" cy="366" r="4" fill="var(--gold)"/></g>
+<g class="sea-only"><path d="M296 310V210M296 280q-50 0-54-56M296 290q50 0 56-66M260 250l-30-10M336 256l28-14" fill="none" stroke="var(--accent-bright)" stroke-width="18" stroke-linecap="round"/><path d="M660 406q0-44 44-44t44 44z" fill="var(--accent-bright)"/><path d="M664 400l-26-20M744 400l26-20M690 362v-18M718 362v-18" stroke="var(--accent-bright)" stroke-width="8" stroke-linecap="round"/><circle cx="690" cy="342" r="7" fill="var(--lightest)"/><circle cx="718" cy="342" r="7" fill="var(--lightest)"/></g>
+</svg></div></div>
+<div class="controls" role="group" aria-label="Choose a world"><button data-destination="day" aria-pressed="true">Day</button><button data-destination="night" aria-pressed="false">Night</button><button data-destination="sea" aria-pressed="false">Under the sea</button></div>
+<p class="story" role="status"></p>
+</main>
+<script type="module">
+const shortestSpill = 500; /* milliseconds */
+const timePerPixel = 0.6;
+/* The drawings and colors for each world are in the HTML and CSS. */
+const stories = {
+  day: 'Morning. The post has not come yet.',
+  night: 'Midnight. Somebody is up in the tree.',
+  sea: 'The tide came in and the neighbors changed.'
+};
+const worlds = Object.keys(stories);
+const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const frame = document.querySelector('.frame');
+const scene = document.querySelector('.scene');
+const story = document.querySelector('.story');
+const buttons = [...document.querySelectorAll('[data-destination]')];
+const showWorld = world => {
+  scene.dataset.world = world;
+  story.textContent = stories[world];
+  buttons.forEach(button => button.setAttribute('aria-pressed', button.dataset.destination === world));
+};
+/* centerX and centerY are measured from the top left corner of the scene. */
+const spillInto = async (world, centerX, centerY) => {
+  if (world === scene.dataset.world) return;
+  if (!document.startViewTransition || prefersReducedMotion.matches) return showWorld(world);
+  const { width, height } = scene.getBoundingClientRect();
+  /* Far enough to reach the most distant corner. */
+  const fullRadius = Math.hypot(Math.max(centerX, width - centerX), Math.max(centerY, height - centerY));
+  const transition = document.startViewTransition(() => showWorld(world));
+  try {
+    await transition.ready;
+  } catch {
+    return; /* Skipped, for example by another click. The new world is already in place. */
+  }
+  const circles = [0, fullRadius].map(radius => `circle(${radius}px at ${centerX}px ${centerY}px)`);
+  document.documentElement.animate({ clipPath: circles }, { duration: shortestSpill + fullRadius * timePerPixel, easing: 'cubic-bezier(.45,0,.25,1)', pseudoElement: '::view-transition-new(scene)' });
+};
+/* Listen on the frame. While the scene is being animated it can't be clicked itself. */
+frame.addEventListener('click', event => {
+  const sceneEdges = scene.getBoundingClientRect();
+  const nextWorld = worlds[(worlds.indexOf(scene.dataset.world) + 1) % worlds.length];
+  spillInto(nextWorld, event.clientX - sceneEdges.left, event.clientY - sceneEdges.top);
+});
+/* From a button, start at the nearest point on the edge of the scene. */
+buttons.forEach(button =>
+  button.addEventListener('click', () => {
+    const sceneEdges = scene.getBoundingClientRect();
+    const buttonEdges = button.getBoundingClientRect();
+    spillInto(button.dataset.destination, buttonEdges.left + buttonEdges.width / 2 - sceneEdges.left, sceneEdges.height);
+  })
+);
+showWorld(worlds[0]);
+</script>
+</body>
+</html>

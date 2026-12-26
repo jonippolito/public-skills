@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<!-- Growing card. How and when to use it: references/playful/techniques/growing_card.md. Names, text and drawings are samples. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Growing card</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Londrina+Solid&display=swap">
+<style>
+:root {
+  /* Interface: one main color, its shades, and an accent 210 degrees around the color wheel. */
+  --medium: indianred;
+  --surface: oklch(from var(--medium) 0.87 0.06 h);
+  --lightest: oklch(from var(--medium) 0.96 0.025 h);
+  --lighter: oklch(from var(--medium) 0.82 calc(c * 0.75) h);
+  --darker: oklch(from var(--medium) 0.4 calc(c * 0.8) h);
+  --darkest: oklch(from var(--medium) 0.25 0.05 h);
+  --accent: oklch(from var(--medium) 0.48 0.15 calc(h + 210));
+  --accent-bright: oklch(from var(--medium) 0.64 0.17 calc(h + 210));
+  --accent-lighter: oklch(from var(--medium) 0.8 0.11 calc(h + 210));
+  --accent-darker: oklch(from var(--medium) 0.37 0.12 calc(h + 210));
+  /* Extra hues, used only in the drawings. */
+  --gold: gold;
+  --gold-lighter: oklch(from var(--gold) 0.92 0.07 h);
+  --gold-darker: oklch(from var(--gold) 0.48 0.1 calc(h - 28));
+  --heading-font: 'Londrina Solid', fantasy;
+  --body-font: Verdana, 'DejaVu Sans', sans-serif;
+  --grow-time: 0.55s;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--darkest);
+  font: 1.05rem/1.6 var(--body-font);
+  overflow-x: clip;
+}
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+}
+h1,
+h2 {
+  font-family: var(--heading-font);
+  font-weight: 400;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2.2rem, 5vw, 3.8rem);
+}
+h2 {
+  font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+}
+a {
+  color: var(--accent);
+}
+button,
+.button {
+  font: 700 1rem/1.2 var(--body-font);
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-bottom: 4px solid var(--darkest);
+  background: var(--darker);
+  color: var(--lightest);
+  cursor: pointer;
+  text-decoration: none;
+}
+button[aria-pressed='true'] {
+  background: var(--lightest);
+  color: var(--darkest);
+  border-color: var(--accent);
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.page {
+  max-width: 1240px;
+  margin: auto;
+  padding: clamp(24px, 5vw, 60px) max(16px, 4vw);
+}
+.introduction {
+  max-width: 38em;
+  margin-top: 10px;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+.demo {
+  margin-top: 24px;
+}
+[hidden] {
+  display: none !important;
+}
+/* A table of odd-sized prints. The first is the biggest because it is the newest. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 30px 34px;
+  margin-top: 30px;
+  align-items: end;
+}
+.card {
+  display: block;
+  color: var(--darkest);
+  text-decoration: none;
+}
+@media (min-width: 760px) {
+  .card:nth-child(1) {
+    grid-area: span 2 / span 2;
+  }
+  .card:nth-child(3n) {
+    rotate: 1.5deg;
+  }
+  .card:nth-child(3n + 2) {
+    rotate: -1.2deg;
+  }
+}
+.card strong {
+  display: block;
+  width: fit-content;
+  margin-top: 8px;
+  font: 1.5rem/1.15 var(--heading-font);
+}
+.picture {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+}
+.project {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 24px 48px;
+  align-items: center;
+}
+.project h1 {
+  width: fit-content;
+}
+.project h1:focus {
+  outline: none;
+}
+.project p {
+  margin-block: 12px 22px;
+}
+.project .button {
+  display: inline-block;
+}
+/* The picked card's picture and title share their names with the ones on its page. The two are never on screen together, so the browser treats them as one thing that moved. */
+.picked .picture,
+.project .picture {
+  view-transition-name: var(--picture-name);
+  view-transition-class: picked-thing;
+}
+.picked strong,
+.project h1 {
+  view-transition-name: var(--title-name);
+  view-transition-class: picked-thing;
+}
+/* The unpicked cards each move as one piece. The script gives them the class left-side or right-side. */
+.card {
+  view-transition-name: var(--card-name);
+}
+.card.picked {
+  view-transition-name: none;
+}
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(*) {
+  animation-duration: var(--grow-time);
+  animation-timing-function: cubic-bezier(0.5, 0, 0.15, 1);
+}
+::view-transition-group(.picked-thing) {
+  z-index: 1;
+}
+@keyframes tumble-left {
+  to {
+    transform: translate(-70vw, 50vh) rotate(-70deg);
+  }
+}
+@keyframes tumble-right {
+  to {
+    transform: translate(70vw, 50vh) rotate(70deg);
+  }
+}
+::view-transition-old(.left-side):only-child {
+  animation: tumble-left var(--grow-time) cubic-bezier(0.5, 0, 0.8, 0.5) both;
+}
+::view-transition-old(.right-side):only-child {
+  animation: tumble-right var(--grow-time) cubic-bezier(0.5, 0, 0.8, 0.5) both;
+}
+::view-transition-new(.left-side):only-child {
+  animation: tumble-left var(--grow-time) cubic-bezier(0.5, 0, 0.8, 0.5) reverse both;
+}
+::view-transition-new(.right-side):only-child {
+  animation: tumble-right var(--grow-time) cubic-bezier(0.5, 0, 0.8, 0.5) reverse both;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+/* Plain copies of the relative colors, for browsers from before late 2024. */
+@supports not (color: oklch(from red l c h)) {
+  :root {
+    --surface: hsl(3 85% 87%);
+    --lightest: hsl(6 100% 96%);
+    --lighter: hsl(3 100% 82%);
+    --darker: hsl(358 52% 32%);
+    --darkest: hsl(2 42% 15%);
+    --accent: hsl(201 100% 32%);
+    --accent-bright: hsl(199 100% 44%);
+    --accent-lighter: hsl(200 92% 70%);
+    --accent-darker: hsl(203 100% 23%);
+    --gold-lighter: hsl(47 74% 82%);
+    --gold-darker: hsl(35 81% 28%);
+  }
+}
+</style>
+</head>
+<body>
+<main class="page">
+<section class="list"><h1>Things on the table</h1><p class="introduction">Pick one. The rest will get out of the way.</p>
+<div class="cards">
+<a class="card" href="#kite" data-id="kite" style="--card-name: card-kite; --picture-name: picture-kite; --title-name: title-kite"><svg class="picture" viewBox="0 0 300 200" aria-hidden="true"><path d="M0 0h300v200H0z" fill="var(--gold-lighter)"/><path d="M150 24l66 66-66 84-66-84z" fill="var(--accent-bright)"/><path d="M150 24v150M84 90h132" stroke="var(--lightest)" stroke-width="4"/><path d="M150 174q30 6 16 24" fill="none" stroke="var(--darkest)" stroke-width="5"/></svg><strong>Pike kite</strong></a>
+<a class="card" href="#radio" data-id="radio" style="--card-name: card-radio; --picture-name: picture-radio; --title-name: title-radio"><svg class="picture" viewBox="0 0 300 200" aria-hidden="true"><path d="M0 0h300v200H0z" fill="var(--lighter)"/><path d="M66 60h168v102H66z" fill="var(--lightest)"/><circle cx="114" cy="111" r="27" fill="var(--darkest)"/><path d="M162 90h48M162 114h48M198 60l24-42" stroke="var(--darkest)" stroke-width="8"/></svg><strong>One-station radio</strong></a>
+<a class="card" href="#boot" data-id="boot" style="--card-name: card-boot; --picture-name: picture-boot; --title-name: title-boot"><svg class="picture" viewBox="0 0 300 200" aria-hidden="true"><path d="M0 0h300v200H0z" fill="var(--accent-lighter)"/><path d="M108 24h60v84q60 6 60 60H108z" fill="var(--gold-darker)"/><path d="M108 162h120" stroke="var(--darkest)" stroke-width="14"/></svg><strong>Left boot</strong></a>
+<a class="card" href="#pier" data-id="pier" style="--card-name: card-pier; --picture-name: picture-pier; --title-name: title-pier"><svg class="picture" viewBox="0 0 300 200" aria-hidden="true"><path d="M0 0h300v200H0z" fill="var(--accent-lighter)"/><path d="M30 102h240v18H30zM60 120v66M132 120v66M204 120v66" stroke="var(--medium)" stroke-width="10" fill="var(--medium)"/><path d="M156 102V54l36-24 36 24v48z" fill="var(--gold)"/></svg><strong>Pop-up pier</strong></a>
+<a class="card" href="#race" data-id="race" style="--card-name: card-race; --picture-name: picture-race; --title-name: title-race"><svg class="picture" viewBox="0 0 300 200" aria-hidden="true"><path d="M0 0h300v200H0z" fill="var(--accent-bright)"/><path d="M0 66h300M0 132h300" stroke="var(--lightest)" stroke-width="5" stroke-dasharray="16 14"/><circle cx="90" cy="36" r="20" fill="var(--medium)"/><circle cx="198" cy="99" r="20" fill="var(--gold)"/><circle cx="144" cy="165" r="20" fill="var(--accent-bright)"/></svg><strong>Snail race</strong></a>
+<a class="card" href="#button" data-id="button" style="--card-name: card-button; --picture-name: picture-button; --title-name: title-button"><svg class="picture" viewBox="0 0 300 200" aria-hidden="true"><path d="M0 0h300v200H0z" fill="var(--medium)"/><ellipse cx="150" cy="126" rx="78" ry="39" fill="var(--darkest)"/><ellipse cx="150" cy="102" rx="66" ry="33" fill="var(--gold)"/></svg><strong>One button</strong></a>
+</div></section>
+<!-- One page per card. All but one view is hidden at a time. -->
+<article class="project" data-id="kite" style="--card-name: card-kite; --picture-name: picture-kite; --title-name: title-kite" hidden><svg class="picture" viewBox="0 0 300 200" aria-hidden="true"><path d="M0 0h300v200H0z" fill="var(--gold-lighter)"/><path d="M150 24l66 66-66 84-66-84z" fill="var(--accent-bright)"/><path d="M150 24v150M84 90h132" stroke="var(--lightest)" stroke-width="4"/><path d="M150 174q30 6 16 24" fill="none" stroke="var(--darkest)" stroke-width="5"/></svg><div><h1 tabindex="-1">Pike kite</h1><p>It looks like a fish and flies like one too. This is sample text for a project page.</p><a class="button" href="#table">Back to the table</a></div></article>
+<article class="project" data-id="radio" style="--card-name: card-radio; --picture-name: picture-radio; --title-name: title-radio" hidden><svg class="picture" viewBox="0 0 300 200" aria-hidden="true"><path d="M0 0h300v200H0z" fill="var(--lighter)"/><path d="M66 60h168v102H66z" fill="var(--lightest)"/><circle cx="114" cy="111" r="27" fill="var(--darkest)"/><path d="M162 90h48M162 114h48M198 60l24-42" stroke="var(--darkest)" stroke-width="8"/></svg><div><h1 tabindex="-1">One-station radio</h1><p>It only gets one station, but it’s a good one. This is sample text for a project page.</p><a class="button" href="#table">Back to the table</a></div></article>
+<article class="project" data-id="boot" style="--card-name: card-boot; --picture-name: picture-boot; --title-name: title-boot" hidden><svg class="picture" viewBox="0 0 300 200" aria-hidden="true"><path d="M0 0h300v200H0z" fill="var(--accent-lighter)"/><path d="M108 24h60v84q60 6 60 60H108z" fill="var(--gold-darker)"/><path d="M108 162h120" stroke="var(--darkest)" stroke-width="14"/></svg><div><h1 tabindex="-1">Left boot</h1><p>A portrait. The right one declined. This is sample text for a project page.</p><a class="button" href="#table">Back to the table</a></div></article>
+<article class="project" data-id="pier" style="--card-name: card-pier; --picture-name: picture-pier; --title-name: title-pier" hidden><svg class="picture" viewBox="0 0 300 200" aria-hidden="true"><path d="M0 0h300v200H0z" fill="var(--accent-lighter)"/><path d="M30 102h240v18H30zM60 120v66M132 120v66M204 120v66" stroke="var(--medium)" stroke-width="10" fill="var(--medium)"/><path d="M156 102V54l36-24 36 24v48z" fill="var(--gold)"/></svg><div><h1 tabindex="-1">Pop-up pier</h1><p>It folds flat, and so does the sea. This is sample text for a project page.</p><a class="button" href="#table">Back to the table</a></div></article>
+<article class="project" data-id="race" style="--card-name: card-race; --picture-name: picture-race; --title-name: title-race" hidden><svg class="picture" viewBox="0 0 300 200" aria-hidden="true"><path d="M0 0h300v200H0z" fill="var(--accent-bright)"/><path d="M0 66h300M0 132h300" stroke="var(--lightest)" stroke-width="5" stroke-dasharray="16 14"/><circle cx="90" cy="36" r="20" fill="var(--medium)"/><circle cx="198" cy="99" r="20" fill="var(--gold)"/><circle cx="144" cy="165" r="20" fill="var(--accent-bright)"/></svg><div><h1 tabindex="-1">Snail race</h1><p>A game for three players and one afternoon. This is sample text for a project page.</p><a class="button" href="#table">Back to the table</a></div></article>
+<article class="project" data-id="button" style="--card-name: card-button; --picture-name: picture-button; --title-name: title-button" hidden><svg class="picture" viewBox="0 0 300 200" aria-hidden="true"><path d="M0 0h300v200H0z" fill="var(--medium)"/><ellipse cx="150" cy="126" rx="78" ry="39" fill="var(--darkest)"/><ellipse cx="150" cy="102" rx="66" ry="33" fill="var(--gold)"/></svg><div><h1 tabindex="-1">One button</h1><p>You will want to press it. This is sample text for a project page.</p><a class="button" href="#table">Back to the table</a></div></article>
+</main>
+<script type="module">
+const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const list = document.querySelector('.list');
+const cards = [...document.querySelectorAll('.card')];
+const projects = [...document.querySelectorAll('.project')];
+const listTitle = document.title;
+let shownId = null;
+let listScroll = 0;
+const cardFor = id => cards.find(card => card.dataset.id === id);
+const projectFor = id => projects.find(project => project.dataset.id === id);
+/* The address decides what is on screen, so links, bookmarks, reload and Back all work. Any other address, such as #table, shows the list. */
+const idFromAddress = () => (projectFor(location.hash.slice(1)) ? location.hash.slice(1) : null);
+const showView = id => {
+  if (!shownId) listScroll = scrollY;
+  list.hidden = Boolean(id);
+  projects.forEach(project => {
+    project.hidden = project.dataset.id !== id;
+  });
+  document.title = id ? projectFor(id).querySelector('h1').textContent : listTitle;
+  scrollTo({ top: id ? 0 : listScroll, behavior: 'instant' });
+  shownId = id;
+};
+/* Mark the card that grows, and send each of the others off to its own side. This measures the cards, so it runs while the list is on screen. */
+const arrangeCards = id => {
+  const pickedCard = cardFor(id);
+  const middleOf = card => {
+    const edges = card.getBoundingClientRect();
+    return edges.left + edges.width / 2;
+  };
+  cards.forEach((card, cardNumber) => {
+    const side = Math.sign(Math.round(middleOf(card) - middleOf(pickedCard))) || (cardNumber % 2 ? 1 : -1);
+    card.classList.toggle('picked', card === pickedCard);
+    card.style.viewTransitionClass = side < 0 ? 'left-side' : 'right-side';
+  });
+};
+const moveFocus = (newId, oldId) => {
+  const target = newId ? projectFor(newId).querySelector('h1') : cardFor(oldId);
+  target.focus({ preventScroll: true });
+};
+const followAddress = event => {
+  const newId = idFromAddress();
+  const oldId = shownId;
+  if (newId === oldId) return;
+  const updatePage = () => {
+    showView(newId);
+    if (!newId) arrangeCards(oldId);
+    moveFocus(newId, oldId);
+  };
+  /* Some browsers animate a back swipe themselves. Two animations would clash. */
+  if (!document.startViewTransition || prefersReducedMotion.matches || event.hasUAVisualTransition) return updatePage();
+  if (!oldId) arrangeCards(newId);
+  document.startViewTransition(updatePage).ready.catch(() => {}); /* Skipped by a newer click. The page is still correct. */
+};
+/* The page restores its own scroll position, in step with the animation. */
+history.scrollRestoration = 'manual';
+addEventListener('popstate', followAddress);
+showView(idFromAddress());
+</script>
+</body>
+</html>
